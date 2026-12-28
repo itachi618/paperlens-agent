@@ -15,7 +15,7 @@ from __future__ import annotations
 
 import time
 
-from .index import HybridRetriever, LexicalReranker
+from .index import HybridRetriever
 from .llm import ExtractiveLLM, LLMProvider
 from .models import Answer, Chunk, SearchResult
 from .tokenize import content_tokens
@@ -47,6 +47,24 @@ SYNONYMS: dict[str, tuple[str, ...]] = {
     "错误": ("mistakes", "error"),
     "增强": ("enhancement",),
     "论文": ("paper",),
+    "引用": ("citation", "citations"),
+    "幻觉": ("hallucination",),
+    "检索": ("retrieval",),
+    "智能体": ("agent",),
+    "提示": ("prompt", "promptable"),
+    "器官": ("organ", "anatomical"),
+    "肿瘤": ("tumor", "tumour", "lesion"),
+    "脑": ("brain",),
+    "矿工": ("miner", "miners"),
+    "隧道": ("tunnel",),
+    "裂缝": ("crack", "cracks"),
+    "皮带": ("belt", "conveyor"),
+    "安全": ("safety",),
+    "基础模型": ("foundation", "model"),
+    "大模型": ("large", "language", "model"),
+    "分类": ("taxonomy", "classification"),
+    "缓解": ("mitigation",),
+    "综述": ("survey",),
 }
 
 _INTENT_KEYWORDS: dict[str, tuple[str, ...]] = {
@@ -98,15 +116,34 @@ def expand_query(query: str) -> str:
     return f"{query} {' '.join(extra)}".strip()
 
 
-def evidence_strength(query: str, results: list[SearchResult]) -> float:
-    """Fraction of query content terms covered by the top evidence."""
+def evidence_strength(
+    query: str,
+    results: list[SearchResult],
+    *,
+    idf=None,
+) -> float:
+    """IDF-weighted fraction of query content terms covered by top evidence.
+
+    Unweighted coverage breaks at corpus scale: generic query words
+    (``best``, ``model``) occur *somewhere* in thousands of chunks, so
+    off-topic questions cleared the threshold on the 63-paper corpus
+    (9 of 12 should-abstain queries were answered). Weighting by IDF
+    makes rare/absent terms (``sourdough``, ``metformin``) dominate the
+    denominator, which is the actual signal that the corpus cannot
+    answer. Without ``idf`` this falls back to plain coverage.
+    """
     query_tokens = content_tokens(query)
     if not query_tokens or not results:
         return 0.0
     covered: set[str] = set()
     for result in results[:4]:
         covered |= content_tokens(result.chunk.text) | content_tokens(result.chunk.title)
-    return len(query_tokens & covered) / len(query_tokens)
+    if idf is None:
+        return len(query_tokens & covered) / len(query_tokens)
+    total = sum(idf(term) for term in query_tokens)
+    if not total:
+        return 0.0
+    return sum(idf(term) for term in query_tokens & covered) / total
 
 
 def _diversify_by_doc(results: list[SearchResult], top_k: int) -> list[SearchResult]:
@@ -133,36 +170,59 @@ class PaperAgent:
         *,
         llm: LLMProvider | None = None,
         retriever: HybridRetriever | None = None,
+        retriever_mode: str = "hybrid-rerank",
         evidence_threshold: float = EVIDENCE_THRESHOLD,
     ):
         self.chunks = chunks
-        self.retriever = retriever or HybridRetriever(chunks, reranker=LexicalReranker())
+        # Default preserves the original pipeline (hybrid + lexical rerank);
+        # retriever_mode selects an ablation arm (see index.RETRIEVER_MODES).
+        self.retriever = retriever or HybridRetriever(chunks, mode=retriever_mode)
         self.llm = llm or ExtractiveLLM()
         self.evidence_threshold = evidence_threshold
         self.by_id = {c.chunk_id: c for c in chunks}
 
-    def _retrieve(self, sub_questions: list[str], top_k: int) -> list[SearchResult]:
+    def _retrieve(
+        self, sub_questions: list[str], top_k: int, *, pool: int | None = None
+    ) -> list[SearchResult]:
         merged: dict[str, SearchResult] = {}
         for sub_question in sub_questions:
             # Retrieve a wider pool than needed so diversification (and
             # comparison questions) can surface lower-ranked documents.
-            for result in self.retriever.search(sub_question, top_k=top_k * 3):
+            for result in self.retriever.search(
+                sub_question,
+                top_k=max(top_k * 3, pool or 0),
+                # Candidate pool wider than the returned ranking, so the
+                # per-document cap has other papers to surface when one
+                # long paper saturates the top ranks.
+                pool=max(top_k * 9, (pool or 0) * 3),
+            ):
                 existing = merged.get(result.chunk.chunk_id)
                 if existing is None or result.score > existing.score:
                     merged[result.chunk.chunk_id] = result
         return sorted(merged.values(), key=lambda r: r.score, reverse=True)
 
-    def ask(self, query: str, *, top_k: int = 6, max_claims: int = 5) -> Answer:
+    def ask(
+        self,
+        query: str,
+        *,
+        top_k: int = 6,
+        max_claims: int = 5,
+        ranking_depth: int | None = None,
+    ) -> Answer:
+        # ranking_depth > top_k exposes a deeper retrieved ranking (for
+        # Recall@10-style evaluation) without changing which chunks the
+        # answer itself is composed from.
+        ranking_depth = ranking_depth or top_k
         started = time.perf_counter()
         intent = classify_intent(query)
         sub_questions = decompose(query, intent)
 
-        results = self._retrieve(sub_questions, top_k)
+        results = self._retrieve(sub_questions, top_k, pool=ranking_depth)
         rounds = 1
-        strength = evidence_strength(query, results)
+        strength = evidence_strength(query, results, idf=self.retriever.idf)
         if strength < self.evidence_threshold:
             expanded = [expand_query(q) for q in sub_questions]
-            retry = self._retrieve(expanded, top_k)
+            retry = self._retrieve(expanded, top_k, pool=ranking_depth)
             rounds = 2
             # Score the retry against the expanded query too: expansion adds
             # cross-lingual synonyms (e.g. 煤矿 -> coal mine), and coverage
@@ -176,8 +236,10 @@ class PaperAgent:
                 if term.isascii() and term.isalpha()
             )
             retry_strength = max(
-                evidence_strength(query, retry),
-                evidence_strength(latin_terms, retry) if latin_terms else 0.0,
+                evidence_strength(query, retry, idf=self.retriever.idf),
+                evidence_strength(latin_terms, retry, idf=self.retriever.idf)
+                if latin_terms
+                else 0.0,
             )
             if retry_strength > strength:
                 results, strength = retry, retry_strength
@@ -188,7 +250,7 @@ class PaperAgent:
         answer = Answer(
             query=query,
             intent=intent,
-            retrieved_chunk_ids=[r.chunk.chunk_id for r in results[:top_k]],
+            retrieved_chunk_ids=[r.chunk.chunk_id for r in results[:ranking_depth]],
             retrieval_rounds=rounds,
             sub_questions=sub_questions,
             mode=getattr(self.llm, "name", "custom"),

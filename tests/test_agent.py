@@ -52,3 +52,17 @@ def test_compare_intent_covers_multiple_documents(agent):
     assert answer.intent == "compare"
     docs = {cid.split("::")[0] for cid in answer.retrieved_chunk_ids}
     assert len(docs) >= 2
+
+
+def test_idf_weighted_evidence_strength_penalizes_absent_terms(sample_chunks):
+    from paperlens.agent import evidence_strength
+    from paperlens.index import HybridRetriever
+
+    retriever = HybridRetriever(sample_chunks)
+    results = retriever.search("segmentation sourdough bread recipe", top_k=4)
+    plain = evidence_strength("segmentation sourdough bread recipe", results)
+    weighted = evidence_strength(
+        "segmentation sourdough bread recipe", results, idf=retriever.idf
+    )
+    assert weighted < plain
+    assert weighted < 0.30  # below the abstention threshold

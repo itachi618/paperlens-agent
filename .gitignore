@@ -9,3 +9,8 @@ venv/
 dist/
 build/
 *.egg-info/
+
+# Real-paper corpus: PDFs and extracted full texts are downloaded locally
+# by scripts/fetch_corpus.py and must never be committed (copyright).
+data/corpus/
+data/corpus_text/

@@ -49,3 +49,37 @@ def test_dense_provider_path_runs_offline(sample_chunks):
     assert "dense" in results[0].retriever_ranks or any(
         "dense" in r.retriever_ranks for r in results
     )
+
+
+def test_retriever_modes_select_arms(sample_chunks):
+    import pytest
+
+    from paperlens.index import RETRIEVER_MODES
+
+    for mode in RETRIEVER_MODES:
+        retriever = HybridRetriever(sample_chunks, mode=mode)
+        results = retriever.search("coal mine low-light defect detection", top_k=3)
+        assert results, mode
+        assert retriever.mode == mode
+    bm25_only = HybridRetriever(sample_chunks, mode="bm25")
+    assert all(
+        set(r.retriever_ranks) == {"bm25"}
+        for r in bm25_only.search("interactive segmentation clicks", top_k=3)
+    )
+    tfidf_only = HybridRetriever(sample_chunks, mode="tfidf")
+    assert all(
+        set(r.retriever_ranks) == {"tfidf"}
+        for r in tfidf_only.search("interactive segmentation clicks", top_k=3)
+    )
+    with pytest.raises(ValueError):
+        HybridRetriever(sample_chunks, mode="dense-only")
+
+
+def test_agent_retriever_mode_and_ranking_depth(sample_chunks):
+    from paperlens.agent import PaperAgent
+
+    agent = PaperAgent(sample_chunks, retriever_mode="bm25")
+    answer = agent.ask("How does low-light enhancement help coal mines?",
+                       top_k=3, ranking_depth=10)
+    assert len(answer.retrieved_chunk_ids) > 3
+    assert not answer.abstained

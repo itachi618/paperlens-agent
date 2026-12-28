@@ -9,6 +9,7 @@ from pathlib import Path
 
 from .agent import PaperAgent
 from .evaluate import load_queries, run_benchmark
+from .index import RETRIEVER_MODES
 from .ingest import ingest_corpus, load_index, save_index
 from .llm import provider_from_env
 from .reading import build_card, compare_papers, list_documents
@@ -28,7 +29,11 @@ def _load_chunks(args: argparse.Namespace):
 
 
 def _agent(args: argparse.Namespace) -> PaperAgent:
-    return PaperAgent(_load_chunks(args), llm=provider_from_env())
+    return PaperAgent(
+        _load_chunks(args),
+        llm=provider_from_env(),
+        retriever_mode=getattr(args, "retriever", "hybrid-rerank"),
+    )
 
 
 def cmd_ingest(args: argparse.Namespace) -> int:
@@ -124,6 +129,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("query")
     p.add_argument("--top-k", type=int, default=6)
     p.add_argument("--json", action="store_true", help="Print the full structured answer")
+    p.add_argument("--retriever", choices=RETRIEVER_MODES, default="hybrid-rerank",
+                   help="Retriever ablation arm (default: hybrid-rerank)")
     corpus_args(p)
     p.set_defaults(func=cmd_ask)
 
@@ -145,6 +152,8 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--queries", default=DEFAULT_QUERIES)
     p.add_argument("--k", type=int, default=5)
     p.add_argument("--out", default=None, help="Write full results JSON here")
+    p.add_argument("--retriever", choices=RETRIEVER_MODES, default="hybrid-rerank",
+                   help="Retriever ablation arm (default: hybrid-rerank)")
     corpus_args(p)
     p.set_defaults(func=cmd_eval)
 

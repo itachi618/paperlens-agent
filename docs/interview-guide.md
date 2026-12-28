@@ -57,10 +57,18 @@ would rather say "not in the indexed papers" than guess.
   Recall@k/MRR/nDCG for retrieval, citation coverage/precision for
   grounding, abstention accuracy, latency (`evaluate.py`,
   `docs/benchmark.md`).
-- Be upfront: the bundled benchmark is 4 sample notes / 18 queries — a
-  harness smoke test. Citation coverage is 1.0 by construction in
-  extractive mode. The interesting numbers come after scaling to real
-  papers and LLM mode; the harness already supports that.
+- Real benchmark: 63 arXiv papers, 103 hand-labeled queries (16 Chinese,
+  14 comparison, 12 should-abstain), retriever ablation in
+  `docs/benchmark.md`. Be upfront about limits: single-annotator,
+  document-level, non-exhaustive labels; recall at ceiling (1.00 all
+  arms) so MRR/nDCG/abstention are the discriminating metrics; hybrid
+  fusion did not beat a single lexical retriever at this scale, rerank
+  did (MRR 0.958 -> 0.978); abstention accuracy 0.932 with false answers
+  from incidental vocabulary. Citation coverage is 1.0 by construction
+  in extractive mode.
+- Good story: the real corpus exposed three bugs (rerank boost scale,
+  unweighted evidence coverage, references-section pollution) — know
+  the before/after numbers in `docs/benchmark.md`.
 
 ## 7. What happens with Chinese questions over English papers?
 

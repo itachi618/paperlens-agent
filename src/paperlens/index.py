@@ -155,7 +155,12 @@ class LexicalReranker:
     where reranking hooks into the pipeline.
     """
 
-    def __init__(self, phrase_boost: float = 0.02, title_boost: float = 0.01):
+    def __init__(self, phrase_boost: float = 0.001, title_boost: float = 0.0003):
+        # Boosts are scaled to RRF scores (max ~2/61 = 0.033, adjacent-rank
+        # gaps ~0.0005): a title-term match should break near-ties, not
+        # override the fused ranking. The original 0.02/0.01 boosts were
+        # ~20 rank positions each and measurably hurt MRR on the real
+        # corpus ablation (see docs/benchmark.md).
         self.phrase_boost = phrase_boost
         self.title_boost = title_boost
 
@@ -189,33 +194,72 @@ def reciprocal_rank_fusion(
     return fused
 
 
+RETRIEVER_MODES = ("bm25", "tfidf", "hybrid", "hybrid-rerank")
+
+
 class HybridRetriever:
-    """BM25 + TF-IDF (+ optional dense) with RRF fusion and reranking."""
+    """BM25 + TF-IDF (+ optional dense) with RRF fusion and reranking.
+
+    ``mode`` selects the ablation arm: ``bm25`` / ``tfidf`` run a single
+    retriever, ``hybrid`` fuses both with RRF, and ``hybrid-rerank`` adds
+    the rerank stage (a LexicalReranker is created if none is passed).
+    The default, ``hybrid``, preserves the original behaviour; passing an
+    explicit ``reranker`` still enables reranking in any mode.
+    """
 
     def __init__(
         self,
         chunks: list[Chunk],
         *,
+        mode: str = "hybrid",
         embedding_provider: EmbeddingProvider | None = None,
         reranker: Reranker | None = None,
         weights: dict[str, float] | None = None,
+        exclude_sections: tuple[str, ...] = ("references",),
     ):
         if not chunks:
             raise ValueError("HybridRetriever needs at least one chunk")
-        self.chunks = chunks
-        self.bm25 = BM25Index(chunks)
-        self.tfidf = TfidfIndex(chunks)
-        self.dense = DenseIndex(chunks, embedding_provider) if embedding_provider else None
+        if mode not in RETRIEVER_MODES:
+            raise ValueError(f"Unknown retriever mode {mode!r}; choose from {RETRIEVER_MODES}")
+        self.mode = mode
+        # References sections are excluded from the index by default: on
+        # the real corpus they were 35% of all chunks, and bibliography
+        # entries mentioning other papers' titles pollute retrieval
+        # (a comparison query's entire top-30 pool came from one paper's
+        # reference list). Chunks remain available for citation lookup
+        # via the agent, just not searchable.
+        self.chunks = [c for c in chunks if c.section not in exclude_sections] or chunks
+        self.bm25 = BM25Index(self.chunks)
+        self.tfidf = TfidfIndex(self.chunks)
+        self.dense = (
+            DenseIndex(self.chunks, embedding_provider) if embedding_provider else None
+        )
+        if reranker is None and mode == "hybrid-rerank":
+            reranker = LexicalReranker()
         self.reranker = reranker
         self.weights = weights or {"bm25": 1.0, "tfidf": 1.0, "dense": 1.0}
         self.by_id = {c.chunk_id: c for c in chunks}
 
+    def idf(self, term: str) -> float:
+        """Corpus IDF of a term; unseen terms get the maximum weight.
+
+        Used for IDF-weighted evidence coverage: a query term that never
+        occurs in the corpus is strong evidence the corpus cannot answer,
+        while a ubiquitous term (``model``, ``best``) proves little.
+        """
+        if term in self.bm25._idf:
+            return self.bm25._idf[term]
+        n = len(self.chunks)
+        return math.log(1 + (n + 0.5) / 0.5)
+
     def search(self, query: str, top_k: int = 5, *, pool: int = 20) -> list[SearchResult]:
-        rankings = {
-            "bm25": self.bm25.search(query, pool),
-            "tfidf": self.tfidf.search(query, pool),
-        }
-        if self.dense is not None:
+        pool = max(pool, top_k)
+        rankings: dict[str, list[tuple[int, float]]] = {}
+        if self.mode in ("bm25", "hybrid", "hybrid-rerank"):
+            rankings["bm25"] = self.bm25.search(query, pool)
+        if self.mode in ("tfidf", "hybrid", "hybrid-rerank"):
+            rankings["tfidf"] = self.tfidf.search(query, pool)
+        if self.dense is not None and self.mode in ("hybrid", "hybrid-rerank"):
             rankings["dense"] = self.dense.search(query, pool)
         fused = reciprocal_rank_fusion(rankings, weights=self.weights)
         results = [
@@ -231,4 +275,26 @@ class HybridRetriever:
         results = results[: max(top_k * 2, top_k)]
         if self.reranker is not None:
             results = self.reranker.rerank(query, results)
-        return results[:top_k]
+        return _cap_per_doc(results, top_k)
+
+
+def _cap_per_doc(results: list[SearchResult], top_k: int) -> list[SearchResult]:
+    """Cap chunks per document in the returned ranking.
+
+    Without a cap, one long paper that mentions the query terms
+    everywhere (e.g. Reflexion discussing ReAct) can fill the entire
+    retrieval pool, so comparison questions never see the second paper.
+    Excess chunks are deferred, not dropped, and fill remaining slots.
+    """
+    cap = max(3, top_k // 3)
+    counts: dict[str, int] = {}
+    selected: list[SearchResult] = []
+    deferred: list[SearchResult] = []
+    for result in results:
+        doc_id = result.chunk.doc_id
+        if counts.get(doc_id, 0) < cap:
+            selected.append(result)
+            counts[doc_id] = counts.get(doc_id, 0) + 1
+        else:
+            deferred.append(result)
+    return (selected + deferred)[:top_k]

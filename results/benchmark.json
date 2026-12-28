@@ -5,15 +5,17 @@
   "corpus_chunks": 28,
   "corpus_documents": 4,
   "mode": "offline-extractive",
+  "retriever_mode": "hybrid-rerank",
   "metrics": {
-    "recall_at_5": 0.9643,
+    "recall_at_5": 1.0,
+    "recall_at_10": 1.0,
     "mrr": 1.0,
-    "ndcg_at_5": 0.9724,
+    "ndcg_at_5": 0.9943,
     "citation_coverage": 1.0,
     "citation_precision_proxy": 1.0,
     "abstention_accuracy": 1.0,
-    "latency_ms_mean": 1.01,
-    "latency_ms_p95": 1.92
+    "latency_ms_mean": 1.05,
+    "latency_ms_p95": 1.65
   },
   "per_query": [
     {
@@ -24,9 +26,14 @@
         "interactive-3d-medical-segmentation"
       ],
       "ranked_doc_ids": [
-        "interactive-3d-medical-segmentation"
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation",
+        "attention-transformer-basics",
+        "coal-mine-low-light-imaging"
       ],
       "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
       "reciprocal_rank": 1.0,
       "ndcg_at_k": 1.0,
       "abstained": false,
@@ -35,7 +42,7 @@
       "citation_coverage": 1.0,
       "citation_precision": 1.0,
       "retrieval_rounds": 1,
-      "latency_ms": 1.33
+      "latency_ms": 1.38
     },
     {
       "id": "q02",
@@ -46,9 +53,13 @@
       ],
       "ranked_doc_ids": [
         "interactive-3d-medical-segmentation",
-        "pet-lesion-segmentation"
+        "pet-lesion-segmentation",
+        "attention-transformer-basics",
+        "coal-mine-low-light-imaging"
       ],
       "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
       "reciprocal_rank": 1.0,
       "ndcg_at_k": 1.0,
       "abstained": false,
@@ -57,7 +68,7 @@
       "citation_coverage": 1.0,
       "citation_precision": 1.0,
       "retrieval_rounds": 1,
-      "latency_ms": 0.95
+      "latency_ms": 0.93
     },
     {
       "id": "q03",
@@ -67,9 +78,14 @@
         "pet-lesion-segmentation"
       ],
       "ranked_doc_ids": [
-        "pet-lesion-segmentation"
+        "pet-lesion-segmentation",
+        "interactive-3d-medical-segmentation",
+        "coal-mine-low-light-imaging",
+        "attention-transformer-basics"
       ],
       "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
       "reciprocal_rank": 1.0,
       "ndcg_at_k": 1.0,
       "abstained": false,
@@ -78,7 +94,7 @@
       "citation_coverage": 1.0,
       "citation_precision": 1.0,
       "retrieval_rounds": 1,
-      "latency_ms": 0.78
+      "latency_ms": 0.81
     },
     {
       "id": "q04",
@@ -89,165 +105,13 @@
       ],
       "ranked_doc_ids": [
         "pet-lesion-segmentation",
-        "interactive-3d-medical-segmentation"
-      ],
-      "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "ndcg_at_k": 1.0,
-      "abstained": false,
-      "should_abstain": false,
-      "abstention_correct": true,
-      "citation_coverage": 1.0,
-      "citation_precision": 1.0,
-      "retrieval_rounds": 1,
-      "latency_ms": 0.7
-    },
-    {
-      "id": "q05",
-      "query": "How does low-light enhancement help defect detection in underground coal mines?",
-      "intent": "explain",
-      "relevant_doc_ids": [
-        "coal-mine-low-light-imaging"
-      ],
-      "ranked_doc_ids": [
-        "coal-mine-low-light-imaging"
-      ],
-      "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "ndcg_at_k": 1.0,
-      "abstained": false,
-      "should_abstain": false,
-      "abstention_correct": true,
-      "citation_coverage": 1.0,
-      "citation_precision": 1.0,
-      "retrieval_rounds": 1,
-      "latency_ms": 0.69
-    },
-    {
-      "id": "q06",
-      "query": "What role does uncertainty routing to human reviewers play in mine inspection?",
-      "intent": "explain",
-      "relevant_doc_ids": [
-        "coal-mine-low-light-imaging"
-      ],
-      "ranked_doc_ids": [
-        "coal-mine-low-light-imaging",
-        "pet-lesion-segmentation"
-      ],
-      "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "ndcg_at_k": 1.0,
-      "abstained": false,
-      "should_abstain": false,
-      "abstention_correct": true,
-      "citation_coverage": 1.0,
-      "citation_precision": 1.0,
-      "retrieval_rounds": 1,
-      "latency_ms": 0.84
-    },
-    {
-      "id": "q07",
-      "query": "How does self-attention with queries keys and values work in transformers?",
-      "intent": "explain",
-      "relevant_doc_ids": [
-        "attention-transformer-basics"
-      ],
-      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation",
         "attention-transformer-basics",
-        "pet-lesion-segmentation",
         "coal-mine-low-light-imaging"
       ],
       "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "ndcg_at_k": 1.0,
-      "abstained": false,
-      "should_abstain": false,
-      "abstention_correct": true,
-      "citation_coverage": 1.0,
-      "citation_precision": 1.0,
-      "retrieval_rounds": 1,
-      "latency_ms": 0.8
-    },
-    {
-      "id": "q08",
-      "query": "Why does self-attention cost grow quadratically with sequence length?",
-      "intent": "explain",
-      "relevant_doc_ids": [
-        "attention-transformer-basics"
-      ],
-      "ranked_doc_ids": [
-        "attention-transformer-basics",
-        "interactive-3d-medical-segmentation",
-        "coal-mine-low-light-imaging"
-      ],
-      "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "ndcg_at_k": 1.0,
-      "abstained": false,
-      "should_abstain": false,
-      "abstention_correct": true,
-      "citation_coverage": 1.0,
-      "citation_precision": 1.0,
-      "retrieval_rounds": 1,
-      "latency_ms": 0.57
-    },
-    {
-      "id": "q09",
-      "query": "Compare interactive 3D medical segmentation and PET lesion segmentation methods and limitations",
-      "intent": "compare",
-      "relevant_doc_ids": [
-        "interactive-3d-medical-segmentation",
-        "pet-lesion-segmentation"
-      ],
-      "ranked_doc_ids": [
-        "interactive-3d-medical-segmentation",
-        "pet-lesion-segmentation"
-      ],
-      "recall_at_k": 1.0,
-      "reciprocal_rank": 1.0,
-      "ndcg_at_k": 1.0,
-      "abstained": false,
-      "should_abstain": false,
-      "abstention_correct": true,
-      "citation_coverage": 1.0,
-      "citation_precision": 1.0,
-      "retrieval_rounds": 1,
-      "latency_ms": 1.23
-    },
-    {
-      "id": "q10",
-      "query": "Compare coal mine low-light imaging with medical image segmentation in terms of image quality problems",
-      "intent": "compare",
-      "relevant_doc_ids": [
-        "coal-mine-low-light-imaging",
-        "interactive-3d-medical-segmentation"
-      ],
-      "ranked_doc_ids": [
-        "coal-mine-low-light-imaging",
-        "pet-lesion-segmentation"
-      ],
-      "recall_at_k": 0.5,
-      "reciprocal_rank": 1.0,
-      "ndcg_at_k": 0.6131,
-      "abstained": false,
-      "should_abstain": false,
-      "abstention_correct": true,
-      "citation_coverage": 1.0,
-      "citation_precision": 1.0,
-      "retrieval_rounds": 1,
-      "latency_ms": 1.26
-    },
-    {
-      "id": "q11",
-      "query": "Summarize the contribution of the interactive segmentation workflow for clinicians",
-      "intent": "summarize",
-      "relevant_doc_ids": [
-        "interactive-3d-medical-segmentation"
-      ],
-      "ranked_doc_ids": [
-        "interactive-3d-medical-segmentation"
-      ],
-      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
       "reciprocal_rank": 1.0,
       "ndcg_at_k": 1.0,
       "abstained": false,
@@ -259,16 +123,21 @@
       "latency_ms": 0.74
     },
     {
-      "id": "q12",
-      "query": "What evidence is there that enhancement improves detection recall on dark mine sequences?",
-      "intent": "find_evidence",
+      "id": "q05",
+      "query": "How does low-light enhancement help defect detection in underground coal mines?",
+      "intent": "explain",
       "relevant_doc_ids": [
         "coal-mine-low-light-imaging"
       ],
       "ranked_doc_ids": [
-        "coal-mine-low-light-imaging"
+        "coal-mine-low-light-imaging",
+        "attention-transformer-basics",
+        "pet-lesion-segmentation",
+        "interactive-3d-medical-segmentation"
       ],
       "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
       "reciprocal_rank": 1.0,
       "ndcg_at_k": 1.0,
       "abstained": false,
@@ -277,7 +146,191 @@
       "citation_coverage": 1.0,
       "citation_precision": 1.0,
       "retrieval_rounds": 1,
-      "latency_ms": 0.45
+      "latency_ms": 0.72
+    },
+    {
+      "id": "q06",
+      "query": "What role does uncertainty routing to human reviewers play in mine inspection?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "ranked_doc_ids": [
+        "coal-mine-low-light-imaging",
+        "interactive-3d-medical-segmentation",
+        "attention-transformer-basics",
+        "pet-lesion-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.76
+    },
+    {
+      "id": "q07",
+      "query": "How does self-attention with queries keys and values work in transformers?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "attention-transformer-basics"
+      ],
+      "ranked_doc_ids": [
+        "attention-transformer-basics",
+        "pet-lesion-segmentation",
+        "coal-mine-low-light-imaging",
+        "interactive-3d-medical-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.81
+    },
+    {
+      "id": "q08",
+      "query": "Why does self-attention cost grow quadratically with sequence length?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "attention-transformer-basics"
+      ],
+      "ranked_doc_ids": [
+        "attention-transformer-basics",
+        "interactive-3d-medical-segmentation",
+        "coal-mine-low-light-imaging",
+        "pet-lesion-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.58
+    },
+    {
+      "id": "q09",
+      "query": "Compare interactive 3D medical segmentation and PET lesion segmentation methods and limitations",
+      "intent": "compare",
+      "relevant_doc_ids": [
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation",
+        "coal-mine-low-light-imaging",
+        "attention-transformer-basics"
+      ],
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 1.34
+    },
+    {
+      "id": "q10",
+      "query": "Compare coal mine low-light imaging with medical image segmentation in terms of image quality problems",
+      "intent": "compare",
+      "relevant_doc_ids": [
+        "coal-mine-low-light-imaging",
+        "interactive-3d-medical-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "coal-mine-low-light-imaging",
+        "pet-lesion-segmentation",
+        "interactive-3d-medical-segmentation",
+        "attention-transformer-basics"
+      ],
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 0.9197,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 1.38
+    },
+    {
+      "id": "q11",
+      "query": "Summarize the contribution of the interactive segmentation workflow for clinicians",
+      "intent": "summarize",
+      "relevant_doc_ids": [
+        "interactive-3d-medical-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation",
+        "coal-mine-low-light-imaging",
+        "attention-transformer-basics"
+      ],
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 2,
+      "latency_ms": 1.65
+    },
+    {
+      "id": "q12",
+      "query": "What evidence is there that enhancement improves detection recall on dark mine sequences?",
+      "intent": "find_evidence",
+      "relevant_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "ranked_doc_ids": [
+        "coal-mine-low-light-imaging",
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation",
+        "attention-transformer-basics"
+      ],
+      "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.49
     },
     {
       "id": "q13",
@@ -287,9 +340,14 @@
         "coal-mine-low-light-imaging"
       ],
       "ranked_doc_ids": [
-        "coal-mine-low-light-imaging"
+        "coal-mine-low-light-imaging",
+        "pet-lesion-segmentation",
+        "interactive-3d-medical-segmentation",
+        "attention-transformer-basics"
       ],
       "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
       "reciprocal_rank": 1.0,
       "ndcg_at_k": 1.0,
       "abstained": false,
@@ -298,7 +356,7 @@
       "citation_coverage": 1.0,
       "citation_precision": 1.0,
       "retrieval_rounds": 2,
-      "latency_ms": 1.36
+      "latency_ms": 1.4
     },
     {
       "id": "q14",
@@ -308,9 +366,14 @@
         "interactive-3d-medical-segmentation"
       ],
       "ranked_doc_ids": [
-        "interactive-3d-medical-segmentation"
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation",
+        "coal-mine-low-light-imaging",
+        "attention-transformer-basics"
       ],
       "recall_at_k": 1.0,
+      "recall_at_5": 1.0,
+      "recall_at_10": 1.0,
       "reciprocal_rank": 1.0,
       "ndcg_at_k": 1.0,
       "abstained": false,
@@ -319,7 +382,7 @@
       "citation_coverage": 1.0,
       "citation_precision": 1.0,
       "retrieval_rounds": 2,
-      "latency_ms": 1.92
+      "latency_ms": 1.62
     },
     {
       "id": "q15",
@@ -329,9 +392,12 @@
       "ranked_doc_ids": [
         "interactive-3d-medical-segmentation",
         "coal-mine-low-light-imaging",
+        "pet-lesion-segmentation",
         "attention-transformer-basics"
       ],
       "recall_at_k": null,
+      "recall_at_5": null,
+      "recall_at_10": null,
       "reciprocal_rank": null,
       "ndcg_at_k": null,
       "abstained": true,
@@ -340,7 +406,7 @@
       "citation_coverage": null,
       "citation_precision": null,
       "retrieval_rounds": 2,
-      "latency_ms": 1.35
+      "latency_ms": 1.31
     },
     {
       "id": "q16",
@@ -348,9 +414,14 @@
       "intent": "explain",
       "relevant_doc_ids": [],
       "ranked_doc_ids": [
-        "pet-lesion-segmentation"
+        "attention-transformer-basics",
+        "pet-lesion-segmentation",
+        "interactive-3d-medical-segmentation",
+        "coal-mine-low-light-imaging"
       ],
       "recall_at_k": null,
+      "recall_at_5": null,
+      "recall_at_10": null,
       "reciprocal_rank": null,
       "ndcg_at_k": null,
       "abstained": true,
@@ -359,7 +430,7 @@
       "citation_coverage": null,
       "citation_precision": null,
       "retrieval_rounds": 2,
-      "latency_ms": 0.79
+      "latency_ms": 0.77
     },
     {
       "id": "q17",
@@ -373,6 +444,8 @@
         "coal-mine-low-light-imaging"
       ],
       "recall_at_k": null,
+      "recall_at_5": null,
+      "recall_at_10": null,
       "reciprocal_rank": null,
       "ndcg_at_k": null,
       "abstained": true,
@@ -381,7 +454,7 @@
       "citation_coverage": null,
       "citation_precision": null,
       "retrieval_rounds": 2,
-      "latency_ms": 1.22
+      "latency_ms": 0.98
     },
     {
       "id": "q18",
@@ -390,9 +463,13 @@
       "relevant_doc_ids": [],
       "ranked_doc_ids": [
         "interactive-3d-medical-segmentation",
-        "coal-mine-low-light-imaging"
+        "coal-mine-low-light-imaging",
+        "pet-lesion-segmentation",
+        "attention-transformer-basics"
       ],
       "recall_at_k": null,
+      "recall_at_5": null,
+      "recall_at_10": null,
       "reciprocal_rank": null,
       "ndcg_at_k": null,
       "abstained": true,
@@ -401,7 +478,7 @@
       "citation_coverage": null,
       "citation_precision": null,
       "retrieval_rounds": 2,
-      "latency_ms": 1.22
+      "latency_ms": 1.15
     }
   ],
   "caveats": [

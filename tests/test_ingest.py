@@ -46,3 +46,14 @@ def test_long_paragraph_is_split_under_max_chars():
     chunks = ingest_text(body, doc_id="long", max_chars=300)
     assert len(chunks) > 3
     assert all(len(c.text) <= 340 for c in chunks)
+
+
+def test_arxiv_id_survives_as_doc_id(tmp_path):
+    from paperlens.ingest import ingest_file
+
+    path = tmp_path / "2304.02643.txt"
+    path.write_text("# Segment Anything\n\nAbstract\n\nPromptable segmentation.\n",
+                    encoding="utf-8")
+    chunks = ingest_file(path)
+    assert chunks and all(c.doc_id == "2304.02643" for c in chunks)
+    assert chunks[0].title == "Segment Anything"

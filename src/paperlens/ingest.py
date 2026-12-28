@@ -58,7 +58,10 @@ def canonical_section(heading: str) -> str | None:
 
 
 def _slug(text: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    # Keep interior dots so arXiv IDs survive as document IDs
+    # (file "2304.02643.txt" -> doc_id "2304.02643").
+    slug = re.sub(r"[^a-z0-9.]+", "-", text.lower()).strip("-.")
+    slug = re.sub(r"\.+", ".", slug)
     return slug or "doc"
 
 
@@ -87,7 +90,10 @@ def parse_sections(text: str) -> tuple[str, list[tuple[str, str]]]:
             flush()
             current_section = canonical_section(heading) or _slug(heading)
             continue
-        if bare and line.strip().lower().rstrip(":：") in _ALIAS_TO_SECTION:
+        bare_cleaned = _NUMBERING_RE.sub(
+            "", line.strip().lower()
+        ).strip(" :：")
+        if bare and bare_cleaned in _ALIAS_TO_SECTION:
             flush()
             current_section = bare
             continue

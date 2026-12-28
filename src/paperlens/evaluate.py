@@ -58,14 +58,33 @@ def ndcg_at_k(ranking: list[str], relevant: set[str], k: int) -> float:
     return dcg / ideal if ideal else 0.0
 
 
-def run_benchmark(agent: PaperAgent, queries: list[dict], *, k: int = 5) -> dict:
+DEFAULT_CAVEATS = [
+    "Sample corpus of original paraphrased notes; not real papers.",
+    "Offline extractive mode; citation metrics are lexical proxies, not NLI entailment.",
+    "Small labeled set -- treat numbers as a harness smoke test, not a performance claim.",
+]
+
+
+def run_benchmark(
+    agent: PaperAgent,
+    queries: list[dict],
+    *,
+    k: int = 5,
+    ks: tuple[int, ...] = (5, 10),
+    caveats: list[str] | None = None,
+) -> dict:
     chunk_doc = {c.chunk_id: c.doc_id for c in agent.chunks}
     per_query: list[dict] = []
     latencies: list[float] = []
+    # Retrieve a deep enough chunk list that the de-duplicated document
+    # ranking can support the largest k (chunks cluster within documents).
+    retrieval_top_k = max(30, max(ks) * 3)
 
     for item in queries:
         started = time.perf_counter()
-        answer = agent.ask(item["query"], top_k=max(k, 6))
+        answer = agent.ask(
+            item["query"], top_k=max(k, 6), ranking_depth=retrieval_top_k
+        )
         latency = (time.perf_counter() - started) * 1000
         latencies.append(latency)
         ranking = _doc_ranking(answer.retrieved_chunk_ids, chunk_doc)
@@ -81,6 +100,14 @@ def run_benchmark(agent: PaperAgent, queries: list[dict], *, k: int = 5) -> dict
                 "recall_at_k": (
                     round(recall_at_k(ranking, relevant, k), 4) if relevant else None
                 ),
+                **{
+                    f"recall_at_{kk}": (
+                        round(recall_at_k(ranking, relevant, kk), 4)
+                        if relevant
+                        else None
+                    )
+                    for kk in ks
+                },
                 "reciprocal_rank": (
                     round(reciprocal_rank(ranking, relevant), 4) if relevant else None
                 ),
@@ -116,8 +143,12 @@ def run_benchmark(agent: PaperAgent, queries: list[dict], *, k: int = 5) -> dict
         "corpus_chunks": len(agent.chunks),
         "corpus_documents": len({c.doc_id for c in agent.chunks}),
         "mode": getattr(agent.llm, "name", "custom"),
+        "retriever_mode": getattr(agent.retriever, "mode", "custom"),
         "metrics": {
-            f"recall_at_{k}": mean([q["recall_at_k"] for q in scored]),
+            **{
+                f"recall_at_{kk}": mean([q[f"recall_at_{kk}"] for q in scored])
+                for kk in ks
+            },
             "mrr": mean([q["reciprocal_rank"] for q in scored]),
             f"ndcg_at_{k}": mean([q["ndcg_at_k"] for q in scored]),
             "citation_coverage": mean([q["citation_coverage"] for q in covered]),
@@ -129,11 +160,7 @@ def run_benchmark(agent: PaperAgent, queries: list[dict], *, k: int = 5) -> dict
             "latency_ms_p95": round(latencies_sorted[p95_index], 2) if latencies else 0.0,
         },
         "per_query": per_query,
-        "caveats": [
-            "Sample corpus of original paraphrased notes; not real papers.",
-            "Offline extractive mode; citation metrics are lexical proxies, not NLI entailment.",
-            "Small labeled set -- treat numbers as a harness smoke test, not a performance claim.",
-        ],
+        "caveats": caveats if caveats is not None else list(DEFAULT_CAVEATS),
     }
 
 

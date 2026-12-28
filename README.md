@@ -95,25 +95,47 @@ flowchart LR
     end
 ```
 
-## Benchmark (sample corpus — read the caveats)
+## Benchmark (real-paper corpus + ablation)
 
-4 sample notes (original paraphrases, not real papers), 28 chunks,
-18 labeled queries (incl. Chinese and comparison questions), offline
-extractive mode. Full report: [`docs/benchmark.md`](docs/benchmark.md),
-raw results: [`results/benchmark.json`](results/benchmark.json).
+63 real arXiv papers (medical segmentation foundation models, LLM
+agents/RAG, coal-mine & low-light industrial vision; manifest in
+[`data/corpus_manifest.json`](data/corpus_manifest.json), full texts
+fetched locally and never committed), 5,418 chunks (3,526 searchable
+after excluding references), 103 labeled queries (16 Chinese, 14
+comparison, 12 should-abstain), offline extractive mode. Full report
+with labeling methodology, failure analysis, and caveats:
+[`docs/benchmark.md`](docs/benchmark.md); raw results:
+[`results/ablation.json`](results/ablation.json).
 
-| Metric | Value |
-| --- | --- |
-| Recall@5 | 0.9643 |
-| MRR | 1.0000 |
-| nDCG@5 | 0.9724 |
-| Citation coverage | 1.0000 (by construction in extractive mode) |
-| Abstention accuracy | 1.0000 |
-| Latency p95 | ~1.6 ms |
+| Retriever | Recall@5 | MRR | nDCG@5 | Abstention acc. | Latency mean |
+| --- | --- | --- | --- | --- | --- |
+| BM25 only | 1.0000 | 0.9579 | 0.9680 | 0.9417 | 39 ms |
+| TF-IDF only | 1.0000 | 0.9652 | 0.9729 | 0.9223 | 43 ms |
+| Hybrid (RRF) | 1.0000 | 0.9579 | 0.9685 | 0.9320 | 89 ms |
+| Hybrid + rerank | 1.0000 | **0.9780** | **0.9815** | 0.9320 | 88 ms |
 
-These numbers validate the evaluation harness on a tiny corpus; they are
-**not** a claim about real-world performance. Scaling the labeled set to
-real papers and LLM mode is the top roadmap item.
+Read these honestly: recall is at ceiling at this scale and does not
+discriminate arms — hybrid fusion buys nothing over a single lexical
+retriever here, rerank measurably helps ranking (especially Chinese
+queries, MRR 0.8333 → 0.9062), and abstention is the weakest part
+(only 5/12 off-topic queries refused; incidental vocabulary in example
+dialogues fools term-coverage evidence). Labels are single-annotator,
+document-level, and non-exhaustive. The real-corpus run also exposed
+and fixed three bugs (rerank boost scale, unweighted evidence
+coverage, references-section pollution) — before/after numbers in
+`docs/benchmark.md`.
+
+Reproduce the real benchmark:
+
+```bash
+pip install -e ".[pdf]"
+python scripts/fetch_corpus.py     # downloads 63 PDFs locally (gitignored)
+python scripts/run_ablation.py     # writes results/ablation.json
+```
+
+The bundled 4-note sample corpus remains a zero-download smoke test
+(Recall@5 1.0000, MRR 1.0000 on 18 queries — harness validation, not a
+performance claim).
 
 ## Design decisions & trade-offs
 
@@ -132,8 +154,9 @@ real papers and LLM mode is the top roadmap item.
 
 ## Limitations
 
-- Sample corpus is small and synthetic; benchmark numbers do not
-  generalize (see caveats above).
+- Real-corpus benchmark is 63 papers with single-annotator,
+  document-level labels; recall is at ceiling and abstention still
+  fails on incidental vocabulary (see `docs/benchmark.md`).
 - Heading detection is heuristic; scanned/malformed PDFs may mislabel
   sections. Tables and figures are not extracted yet.
 - The hashing embedding provider is a code-path stand-in, **not** a
@@ -142,10 +165,13 @@ real papers and LLM mode is the top roadmap item.
 
 ## Roadmap
 
-- [ ] Ingest 50–200 real papers (CVPR/ICCV medical & industrial imaging);
-      label 100+ queries with section-level relevance
-- [ ] Retriever ablations: BM25 vs hybrid vs real embeddings vs
-      cross-encoder rerank
+- [x] Ingest 50–200 real papers; label 100+ queries (63 papers,
+      103 queries — done, see benchmark above)
+- [x] Retriever ablations: BM25 vs TF-IDF vs hybrid vs hybrid+rerank
+- [ ] Harder eval: section-level relevance, unnamed/adversarial
+      queries, 500+ papers, second annotator
+- [ ] Real dense embeddings + cross-encoder rerank ablation arms
+- [ ] Semantic abstention gate (embedding/NLI relevance)
 - [ ] NLI-based citation verification, evaluated against human labels
 - [ ] Table/figure extraction and citation to figures
 - [ ] Hosted demo + user feedback from lab literature-reading sessions
@@ -154,7 +180,7 @@ real papers and LLM mode is the top roadmap item.
 
 ```bash
 pip install -e ".[dev]"
-pytest -q            # 28 tests (31 with [api] extra)
+pytest -q            # 33 tests (36 with [api] extra)
 ruff check src tests
 make demo            # ingest -> ask -> abstain -> compare -> eval
 ```

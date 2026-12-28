@@ -1,0 +1,1320 @@
+{
+  "description": "Real-paper corpus manifest for PaperLens Agent, selected via the arXiv API (export.arxiv.org) in Dec 2026. Only bibliographic metadata is committed; paper PDFs and extracted full texts are downloaded locally by scripts/fetch_corpus.py into gitignored directories and are never committed. Topics: medical image segmentation / foundation models; coal-mine, underground-mining, low-light and industrial vision (coal-specific arXiv literature is sparse, so this bucket broadens to mining safety, tunnel/belt defect detection and low-light enhancement/detection); LLM agents, RAG, citation and hallucination. Most papers are 2022-2025; a few older classics (nnU-Net 2019, RAG/ColBERT 2020, Zero-DCE 2020) are included deliberately as reference points.",
+  "source": "arXiv API (export.arxiv.org)",
+  "num_papers": 63,
+  "papers": [
+    {
+      "arxiv_id": "2304.02643",
+      "title": "Segment Anything",
+      "authors": [
+        "Alexander Kirillov",
+        "Eric Mintun",
+        "Nikhila Ravi",
+        "Hanzi Mao",
+        "Chloe Rolland",
+        "Laura Gustafson",
+        "Tete Xiao",
+        "Spencer Whitehead",
+        "Alexander C. Berg",
+        "Wan-Yen Lo",
+        "Piotr Dollár",
+        "Ross Girshick"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2304.02643",
+      "pdf_url": "https://arxiv.org/pdf/2304.02643"
+    },
+    {
+      "arxiv_id": "2408.00714",
+      "title": "SAM 2: Segment Anything in Images and Videos",
+      "authors": [
+        "Nikhila Ravi",
+        "Valentin Gabeur",
+        "Yuan-Ting Hu",
+        "Ronghang Hu",
+        "Chaitanya Ryali",
+        "Tengyu Ma",
+        "Haitham Khedr",
+        "Roman Rädle",
+        "Chloe Rolland",
+        "Laura Gustafson",
+        "Eric Mintun",
+        "Junting Pan",
+        "Kalyan Vasudev Alwala",
+        "Nicolas Carion",
+        "Chao-Yuan Wu",
+        "Ross Girshick",
+        "Piotr Dollár",
+        "Christoph Feichtenhofer"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2408.00714",
+      "pdf_url": "https://arxiv.org/pdf/2408.00714"
+    },
+    {
+      "arxiv_id": "2304.12306",
+      "title": "Segment Anything in Medical Images",
+      "authors": [
+        "Jun Ma",
+        "Yuting He",
+        "Feifei Li",
+        "Lin Han",
+        "Chenyu You",
+        "Bo Wang"
+      ],
+      "year": 2023,
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2304.12306",
+      "pdf_url": "https://arxiv.org/pdf/2304.12306"
+    },
+    {
+      "arxiv_id": "2308.16184",
+      "title": "SAM-Med2D",
+      "authors": [
+        "Junlong Cheng",
+        "Jin Ye",
+        "Zhongying Deng",
+        "Jianpin Chen",
+        "Tianbin Li",
+        "Haoyu Wang",
+        "Yanzhou Su",
+        "Ziyan Huang",
+        "Jilong Chen",
+        "Lei Jiang",
+        "Hui Sun",
+        "Junjun He",
+        "Shaoting Zhang",
+        "Min Zhu",
+        "Yu Qiao"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2308.16184",
+      "pdf_url": "https://arxiv.org/pdf/2308.16184"
+    },
+    {
+      "arxiv_id": "2310.15161",
+      "title": "SAM-Med3D: Towards General-purpose Segmentation Models for Volumetric Medical Images",
+      "authors": [
+        "Haoyu Wang",
+        "Sizheng Guo",
+        "Jin Ye",
+        "Zhongying Deng",
+        "Junlong Cheng",
+        "Tianbin Li",
+        "Jianpin Chen",
+        "Yanzhou Su",
+        "Ziyan Huang",
+        "Yiqing Shen",
+        "Bin Fu",
+        "Shaoting Zhang",
+        "Junjun He",
+        "Yu Qiao"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2310.15161",
+      "pdf_url": "https://arxiv.org/pdf/2310.15161"
+    },
+    {
+      "arxiv_id": "2504.03600",
+      "title": "MedSAM2: Segment Anything in 3D Medical Images and Videos",
+      "authors": [
+        "Jun Ma",
+        "Zongxin Yang",
+        "Sumin Kim",
+        "Bihui Chen",
+        "Mohammed Baharoon",
+        "Adibvafa Fallahpour",
+        "Reza Asakereh",
+        "Hongwei Lyu",
+        "Bo Wang"
+      ],
+      "year": 2025,
+      "categories": [
+        "eess.IV",
+        "cs.AI",
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2504.03600",
+      "pdf_url": "https://arxiv.org/pdf/2504.03600"
+    },
+    {
+      "arxiv_id": "2406.05285",
+      "title": "VISTA3D: A Unified Segmentation Foundation Model For 3D Medical Imaging",
+      "authors": [
+        "Yufan He",
+        "Pengfei Guo",
+        "Yucheng Tang",
+        "Andriy Myronenko",
+        "Vishwesh Nath",
+        "Ziyue Xu",
+        "Dong Yang",
+        "Can Zhao",
+        "Benjamin Simon",
+        "Mason Belue",
+        "Stephanie Harmon",
+        "Baris Turkbey",
+        "Daguang Xu",
+        "Wenqi Li"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2406.05285",
+      "pdf_url": "https://arxiv.org/pdf/2406.05285"
+    },
+    {
+      "arxiv_id": "2502.14351",
+      "title": "SegAnyPET: Universal Promptable Segmentation from Positron Emission Tomography Images",
+      "authors": [
+        "Yichi Zhang",
+        "Le Xue",
+        "Wenbo Zhang",
+        "Lanlan Li",
+        "Yuchen Liu",
+        "Chen Jiang",
+        "Yuan Cheng",
+        "Yuan Qi"
+      ],
+      "year": 2025,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2502.14351",
+      "pdf_url": "https://arxiv.org/pdf/2502.14351"
+    },
+    {
+      "arxiv_id": "2208.05868",
+      "title": "TotalSegmentator: robust segmentation of 104 anatomical structures in CT images",
+      "authors": [
+        "Jakob Wasserthal",
+        "Hanns-Christian Breit",
+        "Manfred T. Meyer",
+        "Maurice Pradella",
+        "Daniel Hinck",
+        "Alexander W. Sauter",
+        "Tobias Heye",
+        "Daniel Boll",
+        "Joshy Cyriac",
+        "Shan Yang",
+        "Michael Bach",
+        "Martin Segeroth"
+      ],
+      "year": 2022,
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2208.05868",
+      "pdf_url": "https://arxiv.org/pdf/2208.05868"
+    },
+    {
+      "arxiv_id": "2405.19492",
+      "title": "TotalSegmentator MRI: Robust Sequence-independent Segmentation of Multiple Anatomic Structures in MRI",
+      "authors": [
+        "Tugba Akinci D'Antonoli",
+        "Lucas K. Berger",
+        "Ashraya K. Indrakanti",
+        "Nathan Vishwanathan",
+        "Jakob Weiß",
+        "Matthias Jung",
+        "Zeynep Berkarda",
+        "Alexander Rau",
+        "Marco Reisert",
+        "Thomas Küstner",
+        "Alexandra Walter",
+        "Elmar M. Merkle",
+        "Daniel Boll",
+        "Hanns-Christian Breit",
+        "Andrew Phillip Nicoli",
+        "Martin Segeroth",
+        "Joshy Cyriac",
+        "Shan Yang",
+        "Jakob Wasserthal"
+      ],
+      "year": 2024,
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2405.19492",
+      "pdf_url": "https://arxiv.org/pdf/2405.19492"
+    },
+    {
+      "arxiv_id": "1904.08128",
+      "title": "Automated Design of Deep Learning Methods for Biomedical Image Segmentation",
+      "authors": [
+        "Fabian Isensee",
+        "Paul F. Jäger",
+        "Simon A. A. Kohl",
+        "Jens Petersen",
+        "Klaus H. Maier-Hein"
+      ],
+      "year": 2019,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/1904.08128",
+      "pdf_url": "https://arxiv.org/pdf/1904.08128"
+    },
+    {
+      "arxiv_id": "2404.09556",
+      "title": "nnU-Net Revisited: A Call for Rigorous Validation in 3D Medical Image Segmentation",
+      "authors": [
+        "Fabian Isensee",
+        "Tassilo Wald",
+        "Constantin Ulrich",
+        "Michael Baumgartner",
+        "Saikat Roy",
+        "Klaus Maier-Hein",
+        "Paul F. Jaeger"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2404.09556",
+      "pdf_url": "https://arxiv.org/pdf/2404.09556"
+    },
+    {
+      "arxiv_id": "2303.09975",
+      "title": "MedNeXt: Transformer-driven Scaling of ConvNets for Medical Image Segmentation",
+      "authors": [
+        "Saikat Roy",
+        "Gregor Koehler",
+        "Constantin Ulrich",
+        "Michael Baumgartner",
+        "Jens Petersen",
+        "Fabian Isensee",
+        "Paul F. Jaeger",
+        "Klaus Maier-Hein"
+      ],
+      "year": 2023,
+      "categories": [
+        "eess.IV",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2303.09975",
+      "pdf_url": "https://arxiv.org/pdf/2303.09975"
+    },
+    {
+      "arxiv_id": "2201.01266",
+      "title": "Swin UNETR: Swin Transformers for Semantic Segmentation of Brain Tumors in MRI Images",
+      "authors": [
+        "Ali Hatamizadeh",
+        "Vishwesh Nath",
+        "Yucheng Tang",
+        "Dong Yang",
+        "Holger Roth",
+        "Daguang Xu"
+      ],
+      "year": 2022,
+      "categories": [
+        "eess.IV",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2201.01266",
+      "pdf_url": "https://arxiv.org/pdf/2201.01266"
+    },
+    {
+      "arxiv_id": "2103.10504",
+      "title": "UNETR: Transformers for 3D Medical Image Segmentation",
+      "authors": [
+        "Ali Hatamizadeh",
+        "Yucheng Tang",
+        "Vishwesh Nath",
+        "Dong Yang",
+        "Andriy Myronenko",
+        "Bennett Landman",
+        "Holger Roth",
+        "Daguang Xu"
+      ],
+      "year": 2021,
+      "categories": [
+        "eess.IV",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2103.10504",
+      "pdf_url": "https://arxiv.org/pdf/2103.10504"
+    },
+    {
+      "arxiv_id": "2405.12971",
+      "title": "BiomedParse: a biomedical foundation model for image parsing of everything everywhere all at once",
+      "authors": [
+        "Theodore Zhao",
+        "Yu Gu",
+        "Jianwei Yang",
+        "Naoto Usuyama",
+        "Ho Hin Lee",
+        "Tristan Naumann",
+        "Jianfeng Gao",
+        "Angela Crabtree",
+        "Jacob Abel",
+        "Christine Moung-Wen",
+        "Brian Piening",
+        "Carlo Bifulco",
+        "Mu Wei",
+        "Hoifung Poon",
+        "Sheng Wang"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2405.12971",
+      "pdf_url": "https://arxiv.org/pdf/2405.12971"
+    },
+    {
+      "arxiv_id": "2306.00890",
+      "title": "LLaVA-Med: Training a Large Language-and-Vision Assistant for Biomedicine in One Day",
+      "authors": [
+        "Chunyuan Li",
+        "Cliff Wong",
+        "Sheng Zhang",
+        "Naoto Usuyama",
+        "Haotian Liu",
+        "Jianwei Yang",
+        "Tristan Naumann",
+        "Hoifung Poon",
+        "Jianfeng Gao"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV",
+        "cs.CL"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2306.00890",
+      "pdf_url": "https://arxiv.org/pdf/2306.00890"
+    },
+    {
+      "arxiv_id": "2305.10415",
+      "title": "PMC-VQA: Visual Instruction Tuning for Medical Visual Question Answering",
+      "authors": [
+        "Xiaoman Zhang",
+        "Chaoyi Wu",
+        "Ziheng Zhao",
+        "Weixiong Lin",
+        "Ya Zhang",
+        "Yanfeng Wang",
+        "Weidi Xie"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2305.10415",
+      "pdf_url": "https://arxiv.org/pdf/2305.10415"
+    },
+    {
+      "arxiv_id": "2305.10300",
+      "title": "One-Prompt to Segment All Medical Images",
+      "authors": [
+        "Junde Wu",
+        "Jiayuan Zhu",
+        "Yueming Jin",
+        "Min Xu"
+      ],
+      "year": 2023,
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2305.10300",
+      "pdf_url": "https://arxiv.org/pdf/2305.10300"
+    },
+    {
+      "arxiv_id": "2303.17051",
+      "title": "Towards Foundation Models and Few-Shot Parameter-Efficient Fine-Tuning for Volumetric Organ Segmentation",
+      "authors": [
+        "Julio Silva-Rodríguez",
+        "Jose Dolz",
+        "Ismail Ben Ayed"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2303.17051",
+      "pdf_url": "https://arxiv.org/pdf/2303.17051"
+    },
+    {
+      "arxiv_id": "2304.11332",
+      "title": "Input Augmentation with SAM: Boosting Medical Image Segmentation with Segmentation Foundation Model",
+      "authors": [
+        "Yizhe Zhang",
+        "Tao Zhou",
+        "Shuo Wang",
+        "Peixian Liang",
+        "Danny Z. Chen"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2304.11332",
+      "pdf_url": "https://arxiv.org/pdf/2304.11332"
+    },
+    {
+      "arxiv_id": "2307.03266",
+      "title": "Empirical Analysis of a Segmentation Foundation Model in Prostate Imaging",
+      "authors": [
+        "Heejong Kim",
+        "Victor Ion Butoi",
+        "Adrian V. Dalca",
+        "Daniel J. A. Margolis",
+        "Mert R. Sabuncu"
+      ],
+      "year": 2023,
+      "categories": [
+        "eess.IV",
+        "cs.CV",
+        "cs.LG"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2307.03266",
+      "pdf_url": "https://arxiv.org/pdf/2307.03266"
+    },
+    {
+      "arxiv_id": "2209.07851",
+      "title": "Whole-Body Lesion Segmentation in 18F-FDG PET/CT",
+      "authors": [
+        "Jia Zhang",
+        "Yukun Huang",
+        "Zheng Zhang",
+        "Yuhang Shi"
+      ],
+      "year": 2022,
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2209.07851",
+      "pdf_url": "https://arxiv.org/pdf/2209.07851"
+    },
+    {
+      "arxiv_id": "2302.12774",
+      "title": "Automated Lesion Segmentation in Whole-Body FDG-PET/CT with Multi-modality Deep Neural Networks",
+      "authors": [
+        "Satoshi Kondo",
+        "Satoshi Kasai"
+      ],
+      "year": 2023,
+      "categories": [
+        "eess.IV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2302.12774",
+      "pdf_url": "https://arxiv.org/pdf/2302.12774"
+    },
+    {
+      "arxiv_id": "2206.02425",
+      "title": "mmFormer: Multimodal Medical Transformer for Incomplete Multimodal Learning of Brain Tumor Segmentation",
+      "authors": [
+        "Yao Zhang",
+        "Nanjun He",
+        "Jiawei Yang",
+        "Yuexiang Li",
+        "Dong Wei",
+        "Yawen Huang",
+        "Yang Zhang",
+        "Zhiqiang He",
+        "Yefeng Zheng"
+      ],
+      "year": 2022,
+      "categories": [
+        "eess.IV",
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2206.02425",
+      "pdf_url": "https://arxiv.org/pdf/2206.02425"
+    },
+    {
+      "arxiv_id": "2408.08813",
+      "title": "Retrieval-augmented Few-shot Medical Image Segmentation with Foundation Models",
+      "authors": [
+        "Lin Zhao",
+        "Xiao Chen",
+        "Eric Z. Chen",
+        "Yikang Liu",
+        "Terrence Chen",
+        "Shanhui Sun"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "medical_segmentation",
+      "abs_url": "https://arxiv.org/abs/2408.08813",
+      "pdf_url": "https://arxiv.org/pdf/2408.08813"
+    },
+    {
+      "arxiv_id": "2208.14871",
+      "title": "Automatic Identification of Coal and Rock/Gangue Based on DenseNet and Gaussian Process",
+      "authors": [
+        "Yufan Li"
+      ],
+      "year": 2022,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2208.14871",
+      "pdf_url": "https://arxiv.org/pdf/2208.14871"
+    },
+    {
+      "arxiv_id": "2502.19450",
+      "title": "CLIP-Optimized Multimodal Image Enhancement via ISP-CNN Fusion for Coal Mine IoVT under Uneven Illumination",
+      "authors": [
+        "Shuai Wang",
+        "Shihao Zhang",
+        "Jiaqi Wu",
+        "Zijian Tian",
+        "Wei Chen",
+        "Tongzhu Jin",
+        "Miaomiao Xue",
+        "Zehua Wang",
+        "Fei Richard Yu",
+        "Victor C. M. Leung"
+      ],
+      "year": 2025,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2502.19450",
+      "pdf_url": "https://arxiv.org/pdf/2502.19450"
+    },
+    {
+      "arxiv_id": "2411.13544",
+      "title": "DIS-Mine: Instance Segmentation for Disaster-Awareness in Poor-Light Condition in Underground Mines",
+      "authors": [
+        "Mizanur Rahman Jewel",
+        "Mohamed Elmahallawy",
+        "Sanjay Madria",
+        "Samuel Frimpong"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2411.13544",
+      "pdf_url": "https://arxiv.org/pdf/2411.13544"
+    },
+    {
+      "arxiv_id": "2506.21451",
+      "title": "A Comprehensive Dataset for Underground Miner Detection in Diverse Scenario",
+      "authors": [
+        "Cyrus Addy",
+        "Ajay Kumar Gurumadaiah",
+        "Yixiang Gao",
+        "Kwame Awuah-Offei"
+      ],
+      "year": 2025,
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2506.21451",
+      "pdf_url": "https://arxiv.org/pdf/2506.21451"
+    },
+    {
+      "arxiv_id": "2510.03666",
+      "title": "MonitorVLM:A Vision Language Framework for Safety Violation Detection in Mining Operations",
+      "authors": [
+        "Jiang Wu",
+        "Sichao Wu",
+        "Yinsong Ma",
+        "Guangyuan Yu",
+        "Haoyuan Xu",
+        "Lifang Zheng",
+        "Jingliang Duan"
+      ],
+      "year": 2025,
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2510.03666",
+      "pdf_url": "https://arxiv.org/pdf/2510.03666"
+    },
+    {
+      "arxiv_id": "2006.04223",
+      "title": "MAV Navigation in Unknown Dark Underground Mines Using Deep Learning",
+      "authors": [
+        "Sina Sharif Mansouri",
+        "Christoforos Kanellakis",
+        "Petros Karvelis",
+        "Dariusz Kominiak",
+        "George Nikolakopoulos"
+      ],
+      "year": 2020,
+      "categories": [
+        "cs.RO"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2006.04223",
+      "pdf_url": "https://arxiv.org/pdf/2006.04223"
+    },
+    {
+      "arxiv_id": "2304.10156",
+      "title": "IOT based Smart Helmet for Hazard Detection in mining industry",
+      "authors": [
+        "B Kartik",
+        "Manimaran P"
+      ],
+      "year": 2023,
+      "categories": [
+        "eess.SP"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2304.10156",
+      "pdf_url": "https://arxiv.org/pdf/2304.10156"
+    },
+    {
+      "arxiv_id": "2001.06826",
+      "title": "Zero-Reference Deep Curve Estimation for Low-Light Image Enhancement",
+      "authors": [
+        "Chunle Guo",
+        "Chongyi Li",
+        "Jichang Guo",
+        "Chen Change Loy",
+        "Junhui Hou",
+        "Sam Kwong",
+        "Runmin Cong"
+      ],
+      "year": 2020,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2001.06826",
+      "pdf_url": "https://arxiv.org/pdf/2001.06826"
+    },
+    {
+      "arxiv_id": "2204.10137",
+      "title": "Toward Fast, Flexible, and Robust Low-Light Image Enhancement",
+      "authors": [
+        "Long Ma",
+        "Tengyu Ma",
+        "Risheng Liu",
+        "Xin Fan",
+        "Zhongxuan Luo"
+      ],
+      "year": 2022,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2204.10137",
+      "pdf_url": "https://arxiv.org/pdf/2204.10137"
+    },
+    {
+      "arxiv_id": "2303.06705",
+      "title": "Retinexformer: One-stage Retinex-based Transformer for Low-light Image Enhancement",
+      "authors": [
+        "Yuanhao Cai",
+        "Hao Bian",
+        "Jing Lin",
+        "Haoqian Wang",
+        "Radu Timofte",
+        "Yulun Zhang"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2303.06705",
+      "pdf_url": "https://arxiv.org/pdf/2303.06705"
+    },
+    {
+      "arxiv_id": "2307.10953",
+      "title": "PE-YOLO: Pyramid Enhancement Network for Dark Object Detection",
+      "authors": [
+        "Xiangchen Yin",
+        "Zhenda Yu",
+        "Zetao Fei",
+        "Wenjun Lv",
+        "Xin Gao"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CV",
+        "cs.AI"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2307.10953",
+      "pdf_url": "https://arxiv.org/pdf/2307.10953"
+    },
+    {
+      "arxiv_id": "2410.18398",
+      "title": "You Only Look Around: Learning Illumination Invariant Feature for Low-light Object Detection",
+      "authors": [
+        "Mingbo Hong",
+        "Shen Cheng",
+        "Haibin Huang",
+        "Haoqiang Fan",
+        "Shuaicheng Liu"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2410.18398",
+      "pdf_url": "https://arxiv.org/pdf/2410.18398"
+    },
+    {
+      "arxiv_id": "2110.10364",
+      "title": "NOD: Taking a Closer Look at Detection under Extreme Low-Light Conditions with Night Object Detection Dataset",
+      "authors": [
+        "Igor Morawski",
+        "Yu-An Chen",
+        "Yu-Sheng Lin",
+        "Winston H. Hsu"
+      ],
+      "year": 2021,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2110.10364",
+      "pdf_url": "https://arxiv.org/pdf/2110.10364"
+    },
+    {
+      "arxiv_id": "2507.14010",
+      "title": "Automatic Classification and Segmentation of Tunnel Cracks Based on Deep Learning and Visual Explanations",
+      "authors": [
+        "Yong Feng",
+        "Xiaolei Zhang",
+        "Shijin Feng",
+        "Yong Zhao",
+        "Yihan Chen"
+      ],
+      "year": 2025,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2507.14010",
+      "pdf_url": "https://arxiv.org/pdf/2507.14010"
+    },
+    {
+      "arxiv_id": "2506.17892",
+      "title": "BeltCrack: the First Sequential-image Industrial Conveyor Belt Crack Detection Dataset and Its Baseline with Triple-domain Feature Learning",
+      "authors": [
+        "Jianghong Huang",
+        "Luping Ji",
+        "Xin Ma",
+        "Mao Ye"
+      ],
+      "year": 2025,
+      "categories": [
+        "cs.CV",
+        "cs.LG"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2506.17892",
+      "pdf_url": "https://arxiv.org/pdf/2506.17892"
+    },
+    {
+      "arxiv_id": "2411.10729",
+      "title": "On-device Anomaly Detection in Conveyor Belt Operations",
+      "authors": [
+        "Luciano S. Martinez-Rau",
+        "Yuxuan Zhang",
+        "Bengt Oelmann",
+        "Sebastian Bader"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.LG",
+        "cs.CE",
+        "eess.SP"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2411.10729",
+      "pdf_url": "https://arxiv.org/pdf/2411.10729"
+    },
+    {
+      "arxiv_id": "2108.07610",
+      "title": "DRAEM -- A discriminatively trained reconstruction embedding for surface anomaly detection",
+      "authors": [
+        "Vitjan Zavrtanik",
+        "Matej Kristan",
+        "Danijel Skočaj"
+      ],
+      "year": 2021,
+      "categories": [
+        "cs.CV"
+      ],
+      "topic": "mining_lowlight_industrial",
+      "abs_url": "https://arxiv.org/abs/2108.07610",
+      "pdf_url": "https://arxiv.org/pdf/2108.07610"
+    },
+    {
+      "arxiv_id": "2005.11401",
+      "title": "Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks",
+      "authors": [
+        "Patrick Lewis",
+        "Ethan Perez",
+        "Aleksandra Piktus",
+        "Fabio Petroni",
+        "Vladimir Karpukhin",
+        "Naman Goyal",
+        "Heinrich Küttler",
+        "Mike Lewis",
+        "Wen-tau Yih",
+        "Tim Rocktäschel",
+        "Sebastian Riedel",
+        "Douwe Kiela"
+      ],
+      "year": 2020,
+      "categories": [
+        "cs.CL",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2005.11401",
+      "pdf_url": "https://arxiv.org/pdf/2005.11401"
+    },
+    {
+      "arxiv_id": "2004.12832",
+      "title": "ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT",
+      "authors": [
+        "Omar Khattab",
+        "Matei Zaharia"
+      ],
+      "year": 2020,
+      "categories": [
+        "cs.IR",
+        "cs.CL"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2004.12832",
+      "pdf_url": "https://arxiv.org/pdf/2004.12832"
+    },
+    {
+      "arxiv_id": "2212.10496",
+      "title": "Precise Zero-Shot Dense Retrieval without Relevance Labels",
+      "authors": [
+        "Luyu Gao",
+        "Xueguang Ma",
+        "Jimmy Lin",
+        "Jamie Callan"
+      ],
+      "year": 2022,
+      "categories": [
+        "cs.IR",
+        "cs.CL"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2212.10496",
+      "pdf_url": "https://arxiv.org/pdf/2212.10496"
+    },
+    {
+      "arxiv_id": "2210.03629",
+      "title": "ReAct: Synergizing Reasoning and Acting in Language Models",
+      "authors": [
+        "Shunyu Yao",
+        "Jeffrey Zhao",
+        "Dian Yu",
+        "Nan Du",
+        "Izhak Shafran",
+        "Karthik Narasimhan",
+        "Yuan Cao"
+      ],
+      "year": 2022,
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2210.03629",
+      "pdf_url": "https://arxiv.org/pdf/2210.03629"
+    },
+    {
+      "arxiv_id": "2310.11511",
+      "title": "Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection",
+      "authors": [
+        "Akari Asai",
+        "Zeqiu Wu",
+        "Yizhong Wang",
+        "Avirup Sil",
+        "Hannaneh Hajishirzi"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2310.11511",
+      "pdf_url": "https://arxiv.org/pdf/2310.11511"
+    },
+    {
+      "arxiv_id": "2401.15884",
+      "title": "Corrective Retrieval Augmented Generation",
+      "authors": [
+        "Shi-Qi Yan",
+        "Jia-Chen Gu",
+        "Yun Zhu",
+        "Zhen-Hua Ling"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CL"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2401.15884",
+      "pdf_url": "https://arxiv.org/pdf/2401.15884"
+    },
+    {
+      "arxiv_id": "2305.06983",
+      "title": "Active Retrieval Augmented Generation",
+      "authors": [
+        "Zhengbao Jiang",
+        "Frank F. Xu",
+        "Luyu Gao",
+        "Zhiqing Sun",
+        "Qian Liu",
+        "Jane Dwivedi-Yu",
+        "Yiming Yang",
+        "Jamie Callan",
+        "Graham Neubig"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2305.06983",
+      "pdf_url": "https://arxiv.org/pdf/2305.06983"
+    },
+    {
+      "arxiv_id": "2212.10509",
+      "title": "Interleaving Retrieval with Chain-of-Thought Reasoning for Knowledge-Intensive Multi-Step Questions",
+      "authors": [
+        "Harsh Trivedi",
+        "Niranjan Balasubramanian",
+        "Tushar Khot",
+        "Ashish Sabharwal"
+      ],
+      "year": 2022,
+      "categories": [
+        "cs.CL"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2212.10509",
+      "pdf_url": "https://arxiv.org/pdf/2212.10509"
+    },
+    {
+      "arxiv_id": "2309.15217",
+      "title": "Ragas: Automated Evaluation of Retrieval Augmented Generation",
+      "authors": [
+        "Shahul Es",
+        "Jithin James",
+        "Luis Espinosa-Anke",
+        "Steven Schockaert"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2309.15217",
+      "pdf_url": "https://arxiv.org/pdf/2309.15217"
+    },
+    {
+      "arxiv_id": "2305.14627",
+      "title": "Enabling Large Language Models to Generate Text with Citations",
+      "authors": [
+        "Tianyu Gao",
+        "Howard Yen",
+        "Jiatong Yu",
+        "Danqi Chen"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL",
+        "cs.IR",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2305.14627",
+      "pdf_url": "https://arxiv.org/pdf/2305.14627"
+    },
+    {
+      "arxiv_id": "2307.03172",
+      "title": "Lost in the Middle: How Language Models Use Long Contexts",
+      "authors": [
+        "Nelson F. Liu",
+        "Kevin Lin",
+        "John Hewitt",
+        "Ashwin Paranjape",
+        "Michele Bevilacqua",
+        "Fabio Petroni",
+        "Percy Liang"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2307.03172",
+      "pdf_url": "https://arxiv.org/pdf/2307.03172"
+    },
+    {
+      "arxiv_id": "2302.04761",
+      "title": "Toolformer: Language Models Can Teach Themselves to Use Tools",
+      "authors": [
+        "Timo Schick",
+        "Jane Dwivedi-Yu",
+        "Roberto Dessì",
+        "Roberta Raileanu",
+        "Maria Lomeli",
+        "Luke Zettlemoyer",
+        "Nicola Cancedda",
+        "Thomas Scialom"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2302.04761",
+      "pdf_url": "https://arxiv.org/pdf/2302.04761"
+    },
+    {
+      "arxiv_id": "2303.11366",
+      "title": "Reflexion: Language Agents with Verbal Reinforcement Learning",
+      "authors": [
+        "Noah Shinn",
+        "Federico Cassano",
+        "Edward Berman",
+        "Ashwin Gopinath",
+        "Karthik Narasimhan",
+        "Shunyu Yao"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.AI",
+        "cs.CL",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2303.11366",
+      "pdf_url": "https://arxiv.org/pdf/2303.11366"
+    },
+    {
+      "arxiv_id": "2309.01219",
+      "title": "Siren's Song in the AI Ocean: A Survey on Hallucination in Large Language Models",
+      "authors": [
+        "Yue Zhang",
+        "Yafu Li",
+        "Leyang Cui",
+        "Deng Cai",
+        "Lemao Liu",
+        "Tingchen Fu",
+        "Xinting Huang",
+        "Enbo Zhao",
+        "Yu Zhang",
+        "Chen Xu",
+        "Yulong Chen",
+        "Longyue Wang",
+        "Anh Tuan Luu",
+        "Wei Bi",
+        "Freda Shi",
+        "Shuming Shi"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.CY",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2309.01219",
+      "pdf_url": "https://arxiv.org/pdf/2309.01219"
+    },
+    {
+      "arxiv_id": "2305.14251",
+      "title": "FActScore: Fine-grained Atomic Evaluation of Factual Precision in Long Form Text Generation",
+      "authors": [
+        "Sewon Min",
+        "Kalpesh Krishna",
+        "Xinxi Lyu",
+        "Mike Lewis",
+        "Wen-tau Yih",
+        "Pang Wei Koh",
+        "Mohit Iyyer",
+        "Luke Zettlemoyer",
+        "Hannaneh Hajishirzi"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2305.14251",
+      "pdf_url": "https://arxiv.org/pdf/2305.14251"
+    },
+    {
+      "arxiv_id": "2303.08896",
+      "title": "SelfCheckGPT: Zero-Resource Black-Box Hallucination Detection for Generative Large Language Models",
+      "authors": [
+        "Potsawee Manakul",
+        "Adian Liusie",
+        "Mark J. F. Gales"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2303.08896",
+      "pdf_url": "https://arxiv.org/pdf/2303.08896"
+    },
+    {
+      "arxiv_id": "2309.11495",
+      "title": "Chain-of-Verification Reduces Hallucination in Large Language Models",
+      "authors": [
+        "Shehzaad Dhuliawala",
+        "Mojtaba Komeili",
+        "Jing Xu",
+        "Roberta Raileanu",
+        "Xian Li",
+        "Asli Celikyilmaz",
+        "Jason Weston"
+      ],
+      "year": 2023,
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2309.11495",
+      "pdf_url": "https://arxiv.org/pdf/2309.11495"
+    },
+    {
+      "arxiv_id": "2404.16130",
+      "title": "From Local to Global: A Graph RAG Approach to Query-Focused Summarization",
+      "authors": [
+        "Darren Edge",
+        "Ha Trinh",
+        "Newman Cheng",
+        "Joshua Bradley",
+        "Alex Chao",
+        "Apurva Mody",
+        "Steven Truitt",
+        "Dasha Metropolitansky",
+        "Robert Osazuwa Ness",
+        "Jonathan Larson"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CL",
+        "cs.AI",
+        "cs.IR"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2404.16130",
+      "pdf_url": "https://arxiv.org/pdf/2404.16130"
+    },
+    {
+      "arxiv_id": "2405.14831",
+      "title": "HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models",
+      "authors": [
+        "Bernal Jiménez Gutiérrez",
+        "Yiheng Shu",
+        "Yu Gu",
+        "Michihiro Yasunaga",
+        "Yu Su"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CL",
+        "cs.AI"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2405.14831",
+      "pdf_url": "https://arxiv.org/pdf/2405.14831"
+    },
+    {
+      "arxiv_id": "2401.18059",
+      "title": "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval",
+      "authors": [
+        "Parth Sarthi",
+        "Salman Abdullah",
+        "Aditi Tuli",
+        "Shubh Khanna",
+        "Anna Goldie",
+        "Christopher D. Manning"
+      ],
+      "year": 2024,
+      "categories": [
+        "cs.CL",
+        "cs.LG"
+      ],
+      "topic": "llm_agent_rag",
+      "abs_url": "https://arxiv.org/abs/2401.18059",
+      "pdf_url": "https://arxiv.org/pdf/2401.18059"
+    }
+  ]
+}
