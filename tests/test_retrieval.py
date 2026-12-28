@@ -57,7 +57,10 @@ def test_retriever_modes_select_arms(sample_chunks):
     from paperlens.index import RETRIEVER_MODES
 
     for mode in RETRIEVER_MODES:
-        retriever = HybridRetriever(sample_chunks, mode=mode)
+        retriever = HybridRetriever(
+            sample_chunks, mode=mode,
+            embedding_provider=HashingEmbeddingProvider(dim=64),
+        )
         results = retriever.search("coal mine low-light defect detection", top_k=3)
         assert results, mode
         assert retriever.mode == mode
@@ -83,3 +86,44 @@ def test_agent_retriever_mode_and_ranking_depth(sample_chunks):
                        top_k=3, ranking_depth=10)
     assert len(answer.retrieved_chunk_ids) > 3
     assert not answer.abstained
+
+
+def test_dense_modes_require_provider_and_rank(sample_chunks):
+    import pytest
+
+    with pytest.raises(ValueError, match="embedding_provider"):
+        HybridRetriever(sample_chunks, mode="dense")
+    provider = HashingEmbeddingProvider(dim=128)
+    dense = HybridRetriever(sample_chunks, mode="dense", embedding_provider=provider)
+    results = dense.search("coal mine low-light", top_k=3)
+    assert results and all(set(r.retriever_ranks) == {"dense"} for r in results)
+    assert dense.dense.dim == 128 and dense.dense.build_seconds >= 0
+    sims = dense.dense_similarities("coal mine low-light", k=3)
+    assert len(sims) == 3 and sims == sorted(sims, reverse=True)
+    hybrid = HybridRetriever(
+        sample_chunks, mode="hybrid-dense-rerank", embedding_provider=provider
+    )
+    results = hybrid.search("coal mine low-light", top_k=3)
+    assert results[0].chunk.doc_id == "coal-mine-low-light-imaging"
+    assert {"bm25", "dense"} <= set(results[0].retriever_ranks)
+
+
+def test_semantic_gate_rules(sample_chunks):
+    from paperlens.agent import PaperAgent
+
+    provider = HashingEmbeddingProvider(dim=128)
+    # A threshold above any cosine similarity: semantic gate must abstain
+    # even though lexical evidence is strong; "or" must still answer.
+    strict = PaperAgent(
+        sample_chunks, retriever_mode="hybrid-dense",
+        embedding_provider=provider, semantic_threshold=1.1, gate_rule="and",
+    )
+    answer = strict.ask("How does low-light enhancement help coal mines?")
+    assert answer.abstained and answer.dense_top1 is not None
+    lenient = PaperAgent(
+        sample_chunks, retriever_mode="hybrid-dense",
+        embedding_provider=provider, semantic_threshold=1.1, gate_rule="or",
+    )
+    assert not lenient.ask(
+        "How does low-light enhancement help coal mines?"
+    ).abstained

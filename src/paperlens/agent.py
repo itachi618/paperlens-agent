@@ -172,14 +172,55 @@ class PaperAgent:
         retriever: HybridRetriever | None = None,
         retriever_mode: str = "hybrid-rerank",
         evidence_threshold: float = EVIDENCE_THRESHOLD,
+        embedding_provider=None,
+        semantic_threshold: float | None = None,
+        gate_rule: str = "lexical",
+        gate_weight: float = 0.25,
     ):
         self.chunks = chunks
         # Default preserves the original pipeline (hybrid + lexical rerank);
         # retriever_mode selects an ablation arm (see index.RETRIEVER_MODES).
-        self.retriever = retriever or HybridRetriever(chunks, mode=retriever_mode)
+        self.retriever = retriever or HybridRetriever(
+            chunks, mode=retriever_mode, embedding_provider=embedding_provider
+        )
         self.llm = llm or ExtractiveLLM()
         self.evidence_threshold = evidence_threshold
+        # Semantic abstention gate (Phase 3). gate_rule:
+        #   "lexical"  -- Phase 2 behaviour (IDF coverage only)
+        #   "semantic" -- dense top-1 similarity only
+        #   "and"      -- answer only if both signals pass
+        #   "or"       -- answer if either signal passes
+        #   "combined" -- weighted score gate_weight*strength +
+        #                 (1-gate_weight)*max(sim,0) >= semantic_threshold
+        # Thresholds are tuned on a dev split only (scripts/run_gate_eval.py);
+        # without a dense index the semantic signal is unavailable and
+        # every rule degrades to lexical.
+        if gate_rule not in ("lexical", "semantic", "and", "or", "combined"):
+            raise ValueError(f"Unknown gate_rule {gate_rule!r}")
+        self.semantic_threshold = semantic_threshold
+        self.gate_rule = gate_rule
+        self.gate_weight = gate_weight
         self.by_id = {c.chunk_id: c for c in chunks}
+
+    def _gate_passes(self, strength: float, dense_top1: float | None) -> bool:
+        lexical_ok = strength >= self.evidence_threshold
+        if (
+            self.gate_rule == "lexical"
+            or dense_top1 is None
+            or self.semantic_threshold is None
+        ):
+            return lexical_ok
+        if self.gate_rule == "combined":
+            score = self.gate_weight * strength + (1 - self.gate_weight) * max(
+                dense_top1, 0.0
+            )
+            return score >= self.semantic_threshold
+        semantic_ok = dense_top1 >= self.semantic_threshold
+        if self.gate_rule == "semantic":
+            return semantic_ok
+        if self.gate_rule == "and":
+            return lexical_ok and semantic_ok
+        return lexical_ok or semantic_ok  # "or"
 
     def _retrieve(
         self, sub_questions: list[str], top_k: int, *, pool: int | None = None
@@ -247,6 +288,8 @@ class PaperAgent:
         if intent == "compare":
             results = _diversify_by_doc(results, top_k)
 
+        similarities = self.retriever.dense_similarities(query, k=3)
+        dense_top1 = similarities[0] if similarities else None
         answer = Answer(
             query=query,
             intent=intent,
@@ -254,19 +297,31 @@ class PaperAgent:
             retrieval_rounds=rounds,
             sub_questions=sub_questions,
             mode=getattr(self.llm, "name", "custom"),
+            evidence_strength=round(strength, 4),
+            dense_top1=round(dense_top1, 4) if dense_top1 is not None else None,
+            dense_topk_mean=(
+                round(sum(similarities) / len(similarities), 4) if similarities else None
+            ),
         )
 
-        if strength < self.evidence_threshold or not results:
+        if not results or not self._gate_passes(strength, dense_top1):
             answer.abstained = True
+            sim_text = (
+                f", dense top-1 similarity {dense_top1:.2f}"
+                f" (threshold {self.semantic_threshold})"
+                if dense_top1 is not None and self.semantic_threshold is not None
+                else ""
+            )
             answer.abstain_reason = (
-                f"Evidence coverage {strength:.2f} is below the "
-                f"{self.evidence_threshold:.2f} threshold after {rounds} "
+                f"Evidence coverage {strength:.2f} (threshold "
+                f"{self.evidence_threshold:.2f}){sim_text} after {rounds} "
                 "retrieval round(s); the indexed papers likely do not cover this."
             )
             answer.latency_ms = (time.perf_counter() - started) * 1000
             return answer
 
         claims = self.llm.generate_claims(query, results[:top_k], max_claims=max_claims)
+        answer.llm_usage = getattr(self.llm, "last_usage", None)
         report = verify_claims(claims, self.by_id)
         supported = [
             claim

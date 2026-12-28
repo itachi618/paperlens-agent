@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import time
 from collections import Counter
 from typing import Protocol, runtime_checkable
 
@@ -127,19 +128,52 @@ class HashingEmbeddingProvider:
 
 
 class DenseIndex:
+    """Cosine search over L2-normalized dense embeddings.
+
+    Vectors are normalized here regardless of provider, so cosine
+    similarity is a plain dot product and scores are comparable
+    across providers (the semantic abstention gate relies on that).
+    """
+
     def __init__(self, chunks: list[Chunk], provider: EmbeddingProvider):
         self.chunks = chunks
         self.provider = provider
-        self._vectors = provider.embed([f"{c.title} {c.text}" for c in chunks])
+        started = time.perf_counter()
+        raw = provider.embed([f"{c.title} {c.text}" for c in chunks])
+        self.build_seconds = time.perf_counter() - started
+        self._vectors = []
+        for vec in raw:
+            norm = math.sqrt(sum(v * v for v in vec)) or 1.0
+            self._vectors.append([v / norm for v in vec])
+        self.dim = len(self._vectors[0]) if self._vectors else 0
 
-    def search(self, query: str, top_k: int = 10) -> list[tuple[int, float]]:
+    def _scores(self, query: str) -> list[tuple[int, float]]:
         (q_vec,) = self.provider.embed([query])
-        scores = [
+        norm = math.sqrt(sum(v * v for v in q_vec)) or 1.0
+        q_vec = [v / norm for v in q_vec]
+        return [
             (idx, sum(a * b for a, b in zip(q_vec, vec, strict=True)))
             for idx, vec in enumerate(self._vectors)
         ]
-        ranked = sorted((s for s in scores if s[1] > 0), key=lambda kv: kv[1], reverse=True)
+
+    def search(self, query: str, top_k: int = 10) -> list[tuple[int, float]]:
+        ranked = sorted(
+            (s for s in self._scores(query) if s[1] > 0),
+            key=lambda kv: kv[1],
+            reverse=True,
+        )
         return ranked[:top_k]
+
+    def top_similarities(self, query: str, k: int = 3) -> list[float]:
+        """Raw top-k cosine similarities (may be <= 0).
+
+        Unlike ``search`` this never filters, so it can serve as an
+        evidence signal for abstention: an off-topic query should have
+        a low best-match similarity even though *some* chunk is always
+        the nearest neighbour.
+        """
+        scores = sorted((score for _, score in self._scores(query)), reverse=True)
+        return scores[:k]
 
 
 @runtime_checkable
@@ -194,7 +228,16 @@ def reciprocal_rank_fusion(
     return fused
 
 
-RETRIEVER_MODES = ("bm25", "tfidf", "hybrid", "hybrid-rerank")
+RETRIEVER_MODES = (
+    "bm25",
+    "tfidf",
+    "hybrid",
+    "hybrid-rerank",
+    "dense",
+    "hybrid-dense",
+    "hybrid-dense-rerank",
+)
+DENSE_MODES = ("dense", "hybrid-dense", "hybrid-dense-rerank")
 
 
 class HybridRetriever:
@@ -221,6 +264,12 @@ class HybridRetriever:
             raise ValueError("HybridRetriever needs at least one chunk")
         if mode not in RETRIEVER_MODES:
             raise ValueError(f"Unknown retriever mode {mode!r}; choose from {RETRIEVER_MODES}")
+        if mode in DENSE_MODES and embedding_provider is None:
+            raise ValueError(
+                f"Retriever mode {mode!r} needs an embedding_provider "
+                "(see paperlens.embeddings.embedding_provider_from_env; "
+                "CLI dense modes build one from PAPERLENS_EMBED_* env vars)."
+            )
         self.mode = mode
         # References sections are excluded from the index by default: on
         # the real corpus they were 35% of all chunks, and bibliography
@@ -234,11 +283,17 @@ class HybridRetriever:
         self.dense = (
             DenseIndex(self.chunks, embedding_provider) if embedding_provider else None
         )
-        if reranker is None and mode == "hybrid-rerank":
+        if reranker is None and mode in ("hybrid-rerank", "hybrid-dense-rerank"):
             reranker = LexicalReranker()
         self.reranker = reranker
         self.weights = weights or {"bm25": 1.0, "tfidf": 1.0, "dense": 1.0}
         self.by_id = {c.chunk_id: c for c in chunks}
+
+    def dense_similarities(self, query: str, k: int = 3) -> list[float]:
+        """Top-k dense cosine similarities, or [] without a dense index."""
+        if self.dense is None:
+            return []
+        return self.dense.top_similarities(query, k)
 
     def idf(self, term: str) -> float:
         """Corpus IDF of a term; unseen terms get the maximum weight.
@@ -255,11 +310,15 @@ class HybridRetriever:
     def search(self, query: str, top_k: int = 5, *, pool: int = 20) -> list[SearchResult]:
         pool = max(pool, top_k)
         rankings: dict[str, list[tuple[int, float]]] = {}
-        if self.mode in ("bm25", "hybrid", "hybrid-rerank"):
+        if self.mode in ("bm25", "hybrid", "hybrid-rerank",
+                         "hybrid-dense", "hybrid-dense-rerank"):
             rankings["bm25"] = self.bm25.search(query, pool)
         if self.mode in ("tfidf", "hybrid", "hybrid-rerank"):
             rankings["tfidf"] = self.tfidf.search(query, pool)
-        if self.dense is not None and self.mode in ("hybrid", "hybrid-rerank"):
+        if self.dense is not None and self.mode in (
+            "hybrid", "hybrid-rerank", "dense",
+            "hybrid-dense", "hybrid-dense-rerank",
+        ):
             rankings["dense"] = self.dense.search(query, pool)
         fused = reciprocal_rank_fusion(rankings, weights=self.weights)
         results = [

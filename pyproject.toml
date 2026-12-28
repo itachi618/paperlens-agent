@@ -16,6 +16,8 @@ dependencies = []
 [project.optional-dependencies]
 api = ["fastapi>=0.110", "uvicorn>=0.29"]
 pdf = ["pypdf>=4.0"]
+dense = ["fastembed>=0.4"]
+local-llm = ["llama-cpp-python>=0.3"]
 dev = ["pytest>=8.0", "ruff>=0.4"]
 
 [project.scripts]

@@ -14,3 +14,8 @@ build/
 # by scripts/fetch_corpus.py and must never be committed (copyright).
 data/corpus/
 data/corpus_text/
+
+# Phase 3: downloaded models and embedding caches (regenerable).
+.paperlens/models/
+.paperlens/embeddings/
+*.gguf

@@ -3,6 +3,8 @@
 Two benchmarks: a **real-paper corpus** with a retriever ablation (the
 headline result), and the original tiny **sample corpus** smoke test.
 Raw results: [`results/ablation.json`](../results/ablation.json),
+[`results/gate_eval.json`](../results/gate_eval.json),
+[`results/llm_eval.json`](../results/llm_eval.json),
 [`results/benchmark.json`](../results/benchmark.json).
 
 ## Real-paper corpus + retriever ablation
@@ -136,6 +138,115 @@ paperlens eval --corpus data/corpus_text \
    widening the candidate pool, and capping chunks per document fixed
    that query and cut latency ~35%.
 
+## Phase 3: dense embeddings, semantic gate, real local LLM
+
+### Dense retrieval
+
+Model: `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`
+via fastembed (ONNX, CPU), 384-dim, ~241 MB download, chosen over a
+stronger English-only model (e.g. bge-small-en) because 16/103 queries
+are Chinese against English papers — cross-lingual ranking was the
+known gap. Sanity check: cosine（煤矿井下低光照图像增强， "low-light
+enhancement in coal mines") = 0.90 vs -0.01 for an unrelated phrase.
+Chunk embeddings are disk-cached keyed by model + text hash
+(gitignored); warm-cache index build is ~0.2 s, cold encoding of the
+3,526 searchable chunks took 171 s on 4 CPU cores. An
+OpenAI-compatible `/embeddings` provider is implemented and
+mock-server tested, but **not** verified against a live commercial API
+(no key in this environment).
+
+New arms in the same ablation (same agent/queries, lexical gate):
+
+| Retriever | Recall@5 | MRR | nDCG@5 | Abstention acc. | Latency mean / p95 | Chinese MRR | Compare MRR |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Hybrid + rerank (Phase 2 best) | 1.0000 | 0.9780 | 0.9815 | 0.9320 | 71 / 119 ms | 0.9062 | 0.9643 |
+| Dense only | 1.0000 | 0.9762 | 0.9783 | 0.9612 | 217 / 280 ms | 0.9583 | 0.9643 |
+| BM25 + dense (RRF) | 1.0000 | **0.9890** | **0.9899** | 0.9515 | 254 / 341 ms | **0.9688** | 0.9643 |
+| BM25 + dense + rerank | 1.0000 | **0.9890** | **0.9899** | 0.9612 | 258 / 344 ms | **0.9688** | 0.9643 |
+
+Reading: dense alone roughly matches the best lexical arm overall and
+is far better on Chinese queries; BM25+dense fusion is the first
+combination that beats every single retriever (exact terminology from
+BM25, paraphrase/cross-lingual matching from dense). Lexical rerank
+adds nothing once dense is in the fusion. Cost is latency: ~3.6x the
+lexical arm, from per-sub-question query embedding plus a pure-Python
+cosine scan over 3,526x384 vectors — a vector index and query-embedding
+cache are the obvious optimizations, not yet done. Recall@5 remains
+1.0 everywhere, so ranking metrics (MRR/nDCG) carry the signal.
+
+### Semantic abstention gate (dev/test)
+
+Methodology: the 103 queries were split stratified by
+should-abstain / Chinese / compare into dev 42 / test 61 (seed 42,
+IDs in `results/gate_eval.json`). Gate thresholds were tuned on dev
+only; test and full-set numbers are reported, full-set only for
+Phase 2 comparability. Signals per query: IDF-weighted lexical
+evidence strength and dense top-1 cosine similarity. Their separation
+is the story: answerable queries have top-1 similarity min 0.612 /
+median 0.781; off-topic median 0.426 / max 0.631 (Whisper/LibriSpeech,
+which genuinely resembles ASR-adjacent agent papers).
+
+| Gate rule (dev-tuned) | Dev acc. | Test acc. | Test refusal | Test answerable | Full acc. |
+| --- | --- | --- | --- | --- | --- |
+| Lexical 0.30 (Phase 2 threshold, dense retrieval) | 0.9762 | 0.9508 | 0.5714 | 1.0000 | 0.9612 |
+| Lexical, threshold tuned (0.387) | 1.0000 | 0.9672 | 1.0000 | 0.9630 | 0.9806 |
+| Semantic only (sim >= 0.621) | 1.0000 | 0.9508 | 0.8571 | 0.9630 | 0.9709 |
+| Lexical AND semantic (0.621) | 1.0000 | 0.9672 | 1.0000 | 0.9630 | 0.9806 |
+| Combined score 0.25*strength + 0.75*sim >= 0.50 | 1.0000 | **0.9836** | 0.8571 | 1.0000 | **0.9903** |
+| Lexical OR semantic (0.499) | 0.9762 | 0.9180 | 0.2857 | 1.0000 | 0.9417 |
+
+Honest caveats: only 12 off-topic queries exist (5 dev / 7 test), so
+test refusal moves in ~14-point steps and several rules tie on dev;
+differences of 1-2 test queries are not statistically meaningful.
+What is robust: (1) dense retrieval alone already improved the old
+lexical gate (full 0.9320 -> 0.9612, refusal 5/12 -> 8/12) because
+better evidence chunks raise coverage for answerable queries;
+(2) adding the semantic signal pushes full-set refusal to 11-12/12
+with at most 2/91 answerable queries lost. The deployed default in
+the LLM eval is the AND rule (conservative, both signals must pass);
+choosing the combined rule *because* it won on test would be peeking,
+so it is reported but not selected on that basis.
+
+### Real local LLM generation (24-query subset)
+
+Qwen2.5-1.5B-Instruct Q4_K_M GGUF via llama-cpp-python, in-process,
+4 threads, evidence chunks truncated to 900 chars, structured JSON
+claims with verbatim quotes, same hybrid-dense-rerank retrieval and
+AND gate as above. Stratified subset of 24 queries (4 should-abstain,
+4 Chinese, 4 compare, 4 find-evidence/summarize, 8 explain; seed 7).
+Extractive baseline on the identical subset for comparison.
+
+| Generator | Answered | Abstention acc. | Citation coverage | Unsupported-claim rate | Claims/answer | Latency mean / p95 | Tokens |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Offline extractive | 20/20 answerable | 1.0000 | 1.0000 | 0.0000 | 5.0 | 0.27 s / 0.36 s | — |
+| Qwen2.5-1.5B Q4 (local CPU) | 12/20 answerable | 0.6667 | 0.4283 | 0.5714 | 1.75 | 49.2 s / 84.0 s | 32,648 total |
+
+The gate refused all 4 off-topic queries for both generators (no LLM
+call made). The local model's failures are generation-side: 8/20
+answerable queries ended in abstention because every generated claim
+failed citation verification, and 57% of generated claims were
+unsupported. Inspecting the dropped claims, many *read* as true
+paraphrases — they fail because the accompanying quote is not
+verbatim in the cited chunk (hard-fail by design) or the citation
+points at the wrong chunk. That is partly a 1.5B model being sloppy
+with quotes/citations, and partly the lexical verifier being a strict
+proxy: an NLI verifier would likely credit some of these. Either way,
+at this model size extractive answers are more trustworthy and ~180x
+faster; the LLM path needs a stronger model (frontier API, untested
+here for lack of a key) and/or quote-free claim verification before
+it beats the baseline. Chinese subset: 2/4 answered, coverage
+0.0-0.5 — the weakest slice, consistent with a small model writing
+English claims about Chinese questions.
+
+Engineering notes from the run: small models repeat claims verbatim,
+write over-long quotes, and truncate JSON at the token cap;
+`parse_claims` now salvages complete claim objects from truncated
+output and de-duplicates, and the prompt caps claim/quote length.
+The OpenAI-compatible provider (retry/backoff, usage capture,
+tolerant parsing) is mock-server tested; live-API behaviour is
+explicitly unverified.
+
+
 ## Sample-corpus smoke test
 
 4 sample notes (original paraphrases, **not** real papers), 28 chunks,
@@ -164,9 +275,9 @@ python -m paperlens.cli eval --corpus data/sample \
 ## What to do next
 
 1. Harder eval: section-level relevance, unnamed/adversarial queries,
-   500+ papers, second annotator for agreement.
-2. Real dense embeddings + cross-encoder rerank arms in the ablation.
-3. LLM-mode run: citation coverage and abstention where they are not
-   trivially 1.0; NLI-based verifier evaluated against human labels.
-4. Semantic abstention gate (embedding/NLI relevance) for the
-   incidental-vocabulary false answers.
+   500+ papers, second annotator for agreement. (Dense embeddings,
+   semantic gate, and a real local LLM run are done — see Phase 3.)
+2. Cross-encoder rerank arm; vector index to cut dense latency.
+3. Frontier-API LLM run when a key exists; NLI-based verifier
+   evaluated against human labels, especially quote-free claims.
+4. More should-abstain queries (the gate test set has only 7).

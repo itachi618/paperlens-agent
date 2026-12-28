@@ -9,7 +9,7 @@ from pathlib import Path
 
 from .agent import PaperAgent
 from .evaluate import load_queries, run_benchmark
-from .index import RETRIEVER_MODES
+from .index import DENSE_MODES, RETRIEVER_MODES
 from .ingest import ingest_corpus, load_index, save_index
 from .llm import provider_from_env
 from .reading import build_card, compare_papers, list_documents
@@ -29,10 +29,22 @@ def _load_chunks(args: argparse.Namespace):
 
 
 def _agent(args: argparse.Namespace) -> PaperAgent:
+    mode = getattr(args, "retriever", "hybrid-rerank")
+    embedding_provider = None
+    if mode in DENSE_MODES:
+        from .embeddings import embedding_provider_from_env
+
+        embedding_provider = embedding_provider_from_env(
+            getattr(args, "embed_provider", None),
+            getattr(args, "embed_model", None),
+        )
     return PaperAgent(
         _load_chunks(args),
         llm=provider_from_env(),
-        retriever_mode=getattr(args, "retriever", "hybrid-rerank"),
+        retriever_mode=mode,
+        embedding_provider=embedding_provider,
+        semantic_threshold=getattr(args, "semantic_threshold", None),
+        gate_rule=getattr(args, "gate_rule", "lexical"),
     )
 
 
@@ -125,12 +137,25 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--index", default=DEFAULT_INDEX)
     p.set_defaults(func=cmd_ingest)
 
+    def retriever_args(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--retriever", choices=RETRIEVER_MODES, default="hybrid-rerank",
+                       help="Retriever ablation arm (default: hybrid-rerank)")
+        p.add_argument("--embed-provider", default=None,
+                       choices=["fastembed", "openai", "hashing"],
+                       help="Dense embedding backend (default: env or fastembed)")
+        p.add_argument("--embed-model", default=None,
+                       help="Embedding model name (default: multilingual MiniLM)")
+        p.add_argument("--gate-rule", default="lexical",
+                       choices=["lexical", "semantic", "and", "or", "combined"],
+                       help="Abstention gate rule (default: lexical)")
+        p.add_argument("--semantic-threshold", type=float, default=None,
+                       help="Dense top-1 similarity threshold for the gate")
+
     p = sub.add_parser("ask", help="Ask a question about the indexed papers")
     p.add_argument("query")
     p.add_argument("--top-k", type=int, default=6)
     p.add_argument("--json", action="store_true", help="Print the full structured answer")
-    p.add_argument("--retriever", choices=RETRIEVER_MODES, default="hybrid-rerank",
-                   help="Retriever ablation arm (default: hybrid-rerank)")
+    retriever_args(p)
     corpus_args(p)
     p.set_defaults(func=cmd_ask)
 
@@ -152,8 +177,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--queries", default=DEFAULT_QUERIES)
     p.add_argument("--k", type=int, default=5)
     p.add_argument("--out", default=None, help="Write full results JSON here")
-    p.add_argument("--retriever", choices=RETRIEVER_MODES, default="hybrid-rerank",
-                   help="Retriever ablation arm (default: hybrid-rerank)")
+    retriever_args(p)
     corpus_args(p)
     p.set_defaults(func=cmd_eval)
 

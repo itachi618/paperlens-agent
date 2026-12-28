@@ -74,9 +74,46 @@ would rather say "not in the indexed papers" than guess.
 
 - Tokenizer emits CJK characters + bigrams (`tokenize.py`); second-round
   expansion maps domain terms （煤矿→coal mine, 分割→segmentation) so
-  retrieval and the evidence gate work cross-lingually. Limitation: the
-  synonym map is hand-built; a multilingual embedding model is the
-  scalable answer, via the `EmbeddingProvider` interface.
+  retrieval and the evidence gate work cross-lingually. Phase 3 added a
+  multilingual embedding model (paraphrase-multilingual-MiniLM-L12-v2,
+  384-dim, fastembed): Chinese-query MRR went 0.8333 (lexical) ->
+  0.9062 (lexical+rerank) -> 0.9688 (BM25+dense). Why multilingual
+  MiniLM over bge-small-en? The measured gap was cross-lingual ranking,
+  not English semantics; model choice followed the failure analysis.
+
+## 7b. How does the semantic abstention gate work? How was it tuned?
+
+- Signal: dense top-1 cosine similarity of the raw query vs the corpus
+  (answerable median 0.78, off-topic median 0.43). Rules: semantic-only,
+  lexical AND semantic, OR, and a weighted combined score.
+- Methodology is the point: stratified dev/test split (42/61, seed 42),
+  thresholds grid-searched on dev only, test reported held-out
+  (AND rule: test abstention accuracy 0.9672, refusal 7/7, answerable
+  0.963; combined score test 0.9836 but not selected *because* it won
+  on test — that would be peeking). Only 12 off-topic queries exist,
+  so say so; differences of 1-2 queries are noise.
+- Surprise finding: dense retrieval alone improved the *lexical* gate
+  (full-set 0.932 -> 0.961) because better evidence chunks raise
+  coverage for answerable queries.
+
+## 7c. You ran a real LLM — what happened?
+
+- Qwen2.5-1.5B-Instruct Q4_K_M locally (llama-cpp-python, CPU), same
+  retrieval/gate/verifier, 24-query stratified subset. Citation
+  coverage 0.43, unsupported-claim rate 0.57, only 12/20 answerable
+  queries survived verification, ~49 s/query, 32.6k tokens total.
+  Extractive baseline: coverage 1.00, 20/20, 0.27 s.
+- Failure analysis: many dropped claims read as true paraphrases but
+  fail the verbatim-quote hard check or cite the wrong chunk — small
+  model sloppiness *and* a strict lexical proxy. Fixes that are real
+  engineering, not tuning: tolerant JSON parsing (code fences,
+  truncated-output salvage, claim de-duplication), prompt caps on
+  claim/quote length, retry/backoff + usage capture in the
+  OpenAI-compatible provider (mock-server tested; no live API key was
+  available, so frontier-API behaviour is explicitly unverified).
+- Takeaway to state plainly: at 1.5B scale, extractive beats
+  generative for grounded QA in this pipeline; the LLM path needs a
+  stronger model and/or NLI verification.
 
 ## 8. How would you scale this to 100k papers?
 
@@ -99,6 +136,7 @@ Good honest candidates from this codebase:
 
 ## 10. What would you do next?
 
-Real PDF corpus + larger labeled set; retriever ablations (BM25 vs
-hybrid vs embeddings vs cross-encoder rerank); NLI-based verification;
-table/figure extraction; user study with lab mates reading papers.
+Harder eval (section-level, adversarial, 500+ papers, second
+annotator, more should-abstain queries); cross-encoder rerank;
+frontier-API LLM run; NLI-based verification; vector index for dense
+latency; table/figure extraction; user study with lab mates.

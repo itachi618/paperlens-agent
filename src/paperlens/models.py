@@ -74,6 +74,14 @@ class Answer:
     verification: VerificationReport | None = None
     latency_ms: float = 0.0
     mode: str = "offline-extractive"
+    # Evidence signals behind the abstention decision (Phase 3):
+    # IDF-weighted lexical coverage and, when a dense index exists,
+    # top-1 / mean-top-3 cosine similarity of the raw query.
+    evidence_strength: float | None = None
+    dense_top1: float | None = None
+    dense_topk_mean: float | None = None
+    # Token usage reported by the LLM provider, when it reports any.
+    llm_usage: dict | None = None
 
     @property
     def text(self) -> str:
