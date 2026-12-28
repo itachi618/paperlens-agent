@@ -1,0 +1,412 @@
+{
+  "k": 5,
+  "num_queries": 18,
+  "num_scored_queries": 14,
+  "corpus_chunks": 28,
+  "corpus_documents": 4,
+  "mode": "offline-extractive",
+  "metrics": {
+    "recall_at_5": 0.9643,
+    "mrr": 1.0,
+    "ndcg_at_5": 0.9724,
+    "citation_coverage": 1.0,
+    "citation_precision_proxy": 1.0,
+    "abstention_accuracy": 1.0,
+    "latency_ms_mean": 1.01,
+    "latency_ms_p95": 1.92
+  },
+  "per_query": [
+    {
+      "id": "q01",
+      "query": "How does interactive click prompting correct segmentation mistakes in 3D medical images?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "interactive-3d-medical-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 1.33
+    },
+    {
+      "id": "q02",
+      "query": "Why is a unified segmentation model plausible for anatomical structures in CT?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "interactive-3d-medical-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.95
+    },
+    {
+      "id": "q03",
+      "query": "What are the limitations of promptable PET lesion segmentation near high-uptake organs?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "pet-lesion-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "pet-lesion-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.78
+    },
+    {
+      "id": "q04",
+      "query": "How does the PET segmentation method handle noisy low resolution uptake images?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "pet-lesion-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "pet-lesion-segmentation",
+        "interactive-3d-medical-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.7
+    },
+    {
+      "id": "q05",
+      "query": "How does low-light enhancement help defect detection in underground coal mines?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "ranked_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.69
+    },
+    {
+      "id": "q06",
+      "query": "What role does uncertainty routing to human reviewers play in mine inspection?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "ranked_doc_ids": [
+        "coal-mine-low-light-imaging",
+        "pet-lesion-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.84
+    },
+    {
+      "id": "q07",
+      "query": "How does self-attention with queries keys and values work in transformers?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "attention-transformer-basics"
+      ],
+      "ranked_doc_ids": [
+        "attention-transformer-basics",
+        "pet-lesion-segmentation",
+        "coal-mine-low-light-imaging"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.8
+    },
+    {
+      "id": "q08",
+      "query": "Why does self-attention cost grow quadratically with sequence length?",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "attention-transformer-basics"
+      ],
+      "ranked_doc_ids": [
+        "attention-transformer-basics",
+        "interactive-3d-medical-segmentation",
+        "coal-mine-low-light-imaging"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.57
+    },
+    {
+      "id": "q09",
+      "query": "Compare interactive 3D medical segmentation and PET lesion segmentation methods and limitations",
+      "intent": "compare",
+      "relevant_doc_ids": [
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation",
+        "pet-lesion-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 1.23
+    },
+    {
+      "id": "q10",
+      "query": "Compare coal mine low-light imaging with medical image segmentation in terms of image quality problems",
+      "intent": "compare",
+      "relevant_doc_ids": [
+        "coal-mine-low-light-imaging",
+        "interactive-3d-medical-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "coal-mine-low-light-imaging",
+        "pet-lesion-segmentation"
+      ],
+      "recall_at_k": 0.5,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 0.6131,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 1.26
+    },
+    {
+      "id": "q11",
+      "query": "Summarize the contribution of the interactive segmentation workflow for clinicians",
+      "intent": "summarize",
+      "relevant_doc_ids": [
+        "interactive-3d-medical-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.74
+    },
+    {
+      "id": "q12",
+      "query": "What evidence is there that enhancement improves detection recall on dark mine sequences?",
+      "intent": "find_evidence",
+      "relevant_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "ranked_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 1,
+      "latency_ms": 0.45
+    },
+    {
+      "id": "q13",
+      "query": "煤矿井下低光照图像增强如何帮助缺陷检测？",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "ranked_doc_ids": [
+        "coal-mine-low-light-imaging"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 2,
+      "latency_ms": 1.36
+    },
+    {
+      "id": "q14",
+      "query": "医学影像交互式分割如何用点击提示修正错误？",
+      "intent": "explain",
+      "relevant_doc_ids": [
+        "interactive-3d-medical-segmentation"
+      ],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation"
+      ],
+      "recall_at_k": 1.0,
+      "reciprocal_rank": 1.0,
+      "ndcg_at_k": 1.0,
+      "abstained": false,
+      "should_abstain": false,
+      "abstention_correct": true,
+      "citation_coverage": 1.0,
+      "citation_precision": 1.0,
+      "retrieval_rounds": 2,
+      "latency_ms": 1.92
+    },
+    {
+      "id": "q15",
+      "query": "What is the best recipe for sourdough bread with a crispy crust?",
+      "intent": "explain",
+      "relevant_doc_ids": [],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation",
+        "coal-mine-low-light-imaging",
+        "attention-transformer-basics"
+      ],
+      "recall_at_k": null,
+      "reciprocal_rank": null,
+      "ndcg_at_k": null,
+      "abstained": true,
+      "should_abstain": true,
+      "abstention_correct": true,
+      "citation_coverage": null,
+      "citation_precision": null,
+      "retrieval_rounds": 2,
+      "latency_ms": 1.35
+    },
+    {
+      "id": "q16",
+      "query": "How do I file quarterly corporate taxes in Delaware?",
+      "intent": "explain",
+      "relevant_doc_ids": [],
+      "ranked_doc_ids": [
+        "pet-lesion-segmentation"
+      ],
+      "recall_at_k": null,
+      "reciprocal_rank": null,
+      "ndcg_at_k": null,
+      "abstained": true,
+      "should_abstain": true,
+      "abstention_correct": true,
+      "citation_coverage": null,
+      "citation_precision": null,
+      "retrieval_rounds": 2,
+      "latency_ms": 0.79
+    },
+    {
+      "id": "q17",
+      "query": "Which football team won the championship final last season?",
+      "intent": "explain",
+      "relevant_doc_ids": [],
+      "ranked_doc_ids": [
+        "pet-lesion-segmentation",
+        "attention-transformer-basics",
+        "interactive-3d-medical-segmentation",
+        "coal-mine-low-light-imaging"
+      ],
+      "recall_at_k": null,
+      "reciprocal_rank": null,
+      "ndcg_at_k": null,
+      "abstained": true,
+      "should_abstain": true,
+      "abstention_correct": true,
+      "citation_coverage": null,
+      "citation_precision": null,
+      "retrieval_rounds": 2,
+      "latency_ms": 1.22
+    },
+    {
+      "id": "q18",
+      "query": "What are the current stock price predictions for semiconductor companies?",
+      "intent": "explain",
+      "relevant_doc_ids": [],
+      "ranked_doc_ids": [
+        "interactive-3d-medical-segmentation",
+        "coal-mine-low-light-imaging"
+      ],
+      "recall_at_k": null,
+      "reciprocal_rank": null,
+      "ndcg_at_k": null,
+      "abstained": true,
+      "should_abstain": true,
+      "abstention_correct": true,
+      "citation_coverage": null,
+      "citation_precision": null,
+      "retrieval_rounds": 2,
+      "latency_ms": 1.22
+    }
+  ],
+  "caveats": [
+    "Sample corpus of original paraphrased notes; not real papers.",
+    "Offline extractive mode; citation metrics are lexical proxies, not NLI entailment.",
+    "Small labeled set -- treat numbers as a harness smoke test, not a performance claim."
+  ]
+}

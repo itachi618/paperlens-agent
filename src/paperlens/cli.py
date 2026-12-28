@@ -1,0 +1,169 @@
+"""Command-line interface: ingest / ask / compare / papers / eval / serve."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+from .agent import PaperAgent
+from .evaluate import load_queries, run_benchmark
+from .ingest import ingest_corpus, load_index, save_index
+from .llm import provider_from_env
+from .reading import build_card, compare_papers, list_documents
+
+DEFAULT_CORPUS = "data/sample"
+DEFAULT_INDEX = ".paperlens/index.json"
+DEFAULT_QUERIES = "data/eval_queries.json"
+
+
+def _load_chunks(args: argparse.Namespace):
+    index_path = Path(getattr(args, "index", DEFAULT_INDEX))
+    if getattr(args, "corpus", None):
+        return ingest_corpus(args.corpus)
+    if index_path.is_file():
+        return load_index(index_path)
+    return ingest_corpus(DEFAULT_CORPUS)
+
+
+def _agent(args: argparse.Namespace) -> PaperAgent:
+    return PaperAgent(_load_chunks(args), llm=provider_from_env())
+
+
+def cmd_ingest(args: argparse.Namespace) -> int:
+    chunks = ingest_corpus(args.corpus)
+    save_index(chunks, args.index)
+    docs = list_documents(chunks)
+    print(f"Indexed {len(chunks)} chunks from {len(docs)} document(s) -> {args.index}")
+    for doc in docs:
+        print(f"  {doc['doc_id']}: {doc['title']} ({doc['chunks']} chunks, "
+              f"sections: {', '.join(doc['sections'])})")
+    return 0
+
+
+def cmd_ask(args: argparse.Namespace) -> int:
+    answer = _agent(args).ask(args.query, top_k=args.top_k)
+    if args.json:
+        print(answer.to_json(indent=2))
+        return 0
+    print(f"Intent: {answer.intent} | mode: {answer.mode} | "
+          f"retrieval rounds: {answer.retrieval_rounds} | {answer.latency_ms:.1f} ms")
+    print(answer.text)
+    if answer.verification:
+        report = answer.verification
+        print(f"\nCitation coverage: {report.citation_coverage:.2f} "
+              f"({report.supported_claims}/{report.total_claims} claims supported)")
+        for claim in report.unsupported:
+            print(f"  unsupported (dropped): {claim}")
+    return 0
+
+
+def cmd_papers(args: argparse.Namespace) -> int:
+    chunks = _load_chunks(args)
+    for doc in list_documents(chunks):
+        print(f"{doc['doc_id']}\t{doc['title']}\t{doc['chunks']} chunks")
+    return 0
+
+
+def cmd_card(args: argparse.Namespace) -> int:
+    card = build_card(args.doc_id, _load_chunks(args))
+    print(json.dumps(card.to_dict(), ensure_ascii=False, indent=2))
+    return 0
+
+
+def cmd_compare(args: argparse.Namespace) -> int:
+    print(compare_papers(args.doc_ids, _load_chunks(args)))
+    return 0
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    agent = _agent(args)
+    results = run_benchmark(agent, load_queries(args.queries), k=args.k)
+    print(json.dumps({k: v for k, v in results.items() if k != "per_query"},
+                     ensure_ascii=False, indent=2))
+    if args.out:
+        out = Path(args.out)
+        out.parent.mkdir(parents=True, exist_ok=True)
+        out.write_text(json.dumps(results, ensure_ascii=False, indent=2), encoding="utf-8")
+        print(f"Wrote {out}", file=sys.stderr)
+    return 0
+
+
+def cmd_serve(args: argparse.Namespace) -> int:
+    try:
+        import uvicorn
+
+        from .api import create_app
+    except ImportError:
+        print("API extras not installed. Run: pip install 'paperlens-agent[api]'",
+              file=sys.stderr)
+        return 1
+    uvicorn.run(create_app(_load_chunks(args)), host=args.host, port=args.port)
+    return 0
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="paperlens",
+        description="PaperLens Agent -- evidence-grounded research paper assistant",
+    )
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    def corpus_args(p: argparse.ArgumentParser) -> None:
+        p.add_argument("--corpus", default=None,
+                       help=f"Corpus directory (default: saved index or {DEFAULT_CORPUS})")
+        p.add_argument("--index", default=DEFAULT_INDEX, help="Saved index JSON path")
+
+    p = sub.add_parser("ingest", help="Ingest a corpus directory into an index file")
+    p.add_argument("--corpus", default=DEFAULT_CORPUS)
+    p.add_argument("--index", default=DEFAULT_INDEX)
+    p.set_defaults(func=cmd_ingest)
+
+    p = sub.add_parser("ask", help="Ask a question about the indexed papers")
+    p.add_argument("query")
+    p.add_argument("--top-k", type=int, default=6)
+    p.add_argument("--json", action="store_true", help="Print the full structured answer")
+    corpus_args(p)
+    p.set_defaults(func=cmd_ask)
+
+    p = sub.add_parser("papers", help="List indexed documents")
+    corpus_args(p)
+    p.set_defaults(func=cmd_papers)
+
+    p = sub.add_parser("card", help="Structured reading card for one paper")
+    p.add_argument("doc_id")
+    corpus_args(p)
+    p.set_defaults(func=cmd_card)
+
+    p = sub.add_parser("compare", help="Markdown comparison table for 2+ papers")
+    p.add_argument("doc_ids", nargs="+")
+    corpus_args(p)
+    p.set_defaults(func=cmd_compare)
+
+    p = sub.add_parser("eval", help="Run the labeled evaluation benchmark")
+    p.add_argument("--queries", default=DEFAULT_QUERIES)
+    p.add_argument("--k", type=int, default=5)
+    p.add_argument("--out", default=None, help="Write full results JSON here")
+    corpus_args(p)
+    p.set_defaults(func=cmd_eval)
+
+    p = sub.add_parser("serve", help="Serve the FastAPI app + web UI (needs [api] extra)")
+    p.add_argument("--host", default="127.0.0.1")
+    p.add_argument("--port", type=int, default=8000)
+    corpus_args(p)
+    p.set_defaults(func=cmd_serve)
+    return parser
+
+
+def main(argv: list[str] | None = None) -> int:
+    args = build_parser().parse_args(argv)
+    try:
+        return args.func(args)
+    except (FileNotFoundError, ValueError, RuntimeError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
