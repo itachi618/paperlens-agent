@@ -47,6 +47,9 @@ pip install -e ".[pdf]"     # PDF ingestion (pypdf)
 pip install -e ".[dense]"   # local semantic embeddings (fastembed)
 paperlens ask "煤矿井下低光照增强怎么做？" --corpus data/corpus_text \
   --retriever hybrid-dense-rerank --gate-rule and --semantic-threshold 0.621
+# optional cross-encoder rerank (best ranking, ~5.7 s/query on CPU — see benchmark):
+paperlens ask "煤矿井下低光照增强怎么做？" --corpus data/corpus_text \
+  --retriever hybrid-dense-rerank --reranker cross-encoder
 pip install -e ".[local-llm]"  # local GGUF LLM (llama-cpp-python)
 ```
 
@@ -64,7 +67,7 @@ paperlens ask "Compare the limitations of the two segmentation papers"
 | Capability | Implementation |
 | --- | --- |
 | Section-aware ingestion | Detects abstract/introduction/method/experiments/limitations/conclusion (English + Chinese headings); chunks keep section, source, and PDF page metadata (`ingest.py`) |
-| Hybrid retrieval | BM25 + TF-IDF + real multilingual dense embeddings (fastembed MiniLM, disk-cached) fused by RRF; optional rerank (`index.py`, `embeddings.py`) |
+| Hybrid retrieval | BM25 + TF-IDF + real multilingual dense embeddings (fastembed MiniLM, disk-cached) fused by RRF; lexical rerank by default, optional cross-encoder rerank (`index.py`, `embeddings.py`, `rerank.py`) |
 | Agent planning | Intent classification (explain/compare/find-evidence/summarize), sub-question decomposition, iterative retrieval with synonym + cross-lingual query expansion (`agent.py`) |
 | Citation verification | Answers are structured claims mapped to chunk IDs; quoted-span and lexical-support checks; unsupported claims are dropped and reported (`verify.py`) |
 | Abstention | Lexical evidence gate + semantic gate (dense top-1 similarity, dev-tuned threshold, held-out test reported) → refuse rather than hallucinate |
@@ -120,6 +123,17 @@ with labeling methodology, failure analysis, and caveats:
 | Dense only (multilingual MiniLM) | 1.0000 | 0.9762 | 0.9783 | 0.9612 | 217 ms |
 | BM25 + dense (RRF) | 1.0000 | **0.9890** | **0.9899** | 0.9515 | 254 ms |
 | BM25 + dense + rerank | 1.0000 | **0.9890** | **0.9899** | 0.9612 | 258 ms |
+| BM25 + dense + cross-encoder rerank | **1.0000** | 0.9945 | **0.9944** | **0.9806** | 5,712 ms |
+
+Phase 4 (cross-encoder rerank, opt-in `--reranker cross-encoder`,
+multilingual bge-reranker-v2-m3-int8 via fastembed): the first arm
+(per-sub-question, pool 30) reached MRR 1.0000 but dropped comparison
+Recall@5 to 0.9286 at 37.8 s/query. Reranking the merged candidates
+once per query (pool 10) with a per-document cap of 2 restores
+comparison Recall@5 to 1.0000, keeps Chinese MRR at 1.0000
+(MRR 0.9945, nDCG@5 0.9944), and cuts mean latency to 5.7 s/query
+on 4 CPU cores — still opt-in, not the default; pool/model sweep in
+`docs/benchmark.md` (`results/ablation_ce_rerank.json`).
 
 Phase 3 (dense + semantic gate + local LLM): Chinese-query MRR rises
 0.8333 (lexical) → 0.9688 (hybrid-dense); the semantic abstention gate,
@@ -201,7 +215,9 @@ performance claim).
 - [x] Real dense embeddings (multilingual MiniLM) + semantic
       abstention gate with dev/test methodology
 - [x] Real local LLM generation evaluated vs extractive baseline
-- [ ] Cross-encoder rerank arm; frontier-API LLM run when a key exists
+- [x] Cross-encoder rerank arm (merged-once + per-doc cap: compare
+      Recall@5 restored, 37.8 s → 5.7 s/query — opt-in, Phase 4)
+- [ ] Frontier-API LLM run when a key exists
 - [ ] NLI-based citation verification, evaluated against human labels
 - [ ] Table/figure extraction and citation to figures
 - [ ] Hosted demo + user feedback from lab literature-reading sessions
@@ -210,7 +226,7 @@ performance claim).
 
 ```bash
 pip install -e ".[dev]"
-pytest -q            # 41 tests (44 with [api] extra; dense/LLM live tests opt-in)
+pytest -q            # 50 passed, 2 skipped (with [api]+[dense] extras; live-model tests opt-in)
 ruff check src tests
 make demo            # ingest -> ask -> abstain -> compare -> eval
 ```

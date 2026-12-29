@@ -3,6 +3,7 @@
 Two benchmarks: a **real-paper corpus** with a retriever ablation (the
 headline result), and the original tiny **sample corpus** smoke test.
 Raw results: [`results/ablation.json`](../results/ablation.json),
+[`results/ablation_ce_rerank.json`](../results/ablation_ce_rerank.json),
 [`results/gate_eval.json`](../results/gate_eval.json),
 [`results/llm_eval.json`](../results/llm_eval.json),
 [`results/benchmark.json`](../results/benchmark.json).
@@ -247,6 +248,85 @@ tolerant parsing) is mock-server tested; live-API behaviour is
 explicitly unverified.
 
 
+## Phase 4: cross-encoder rerank
+
+The lexical reranker only nudges the fused ranking with phrase/title
+boosts. Phase 4 adds a real cross-encoder second stage behind the
+same `Reranker` protocol (`src/paperlens/rerank.py`, optional
+`[dense]` extra, core stays zero-dependency): fastembed
+`TextCrossEncoder` with `BAAI/bge-reranker-v2-m3-int8` — multilingual
+(BGE-M3 based, so Chinese queries are scored cross-lingually against
+English chunks, same rationale as the dense model), Apache-2.0, INT8
+ONNX ~0.57 GB download. The English-only ms-marco MiniLMs fastembed
+also offers are far smaller/faster but cannot score the Chinese
+queries that are this project's weak slice. Enable with
+`--reranker cross-encoder` (or `PAPERLENS_RERANK_PROVIDER=cross-encoder`;
+model/pool/cache via `PAPERLENS_RERANK_MODEL` / `_POOL` / `_CACHE`,
+per-doc cap via `PAPERLENS_RERANK_DOC_CAP`). No-rerank and lexical
+arms are byte-for-byte unchanged, which the unit tests pin down with
+a fake scorer (no model download in CI).
+
+The first CE arm reranked 30 candidates **per sub-question** (the
+agent fans out to ~2.3 sub-questions per query, 4 for comparisons):
+MRR 1.0000 and Chinese MRR 1.0000, but comparison Recall@5 fell
+1.0000 -> 0.9286 and mean latency was 37.8 s/query. Two fixes, both
+measured below on the same corpus / 103 queries / agent
+(`results/ablation_ce_rerank.json`, one full run per arm):
+
+1. **Comparison recall:** a per-document cap of 2 chunks in the
+   reranked head (excess deferred, not dropped). A cross-encoder
+   scores each chunk against the whole comparison query in
+   isolation, so the paper mentioning both sides wins repeatedly;
+   the fused ranking's cap was calibrated for the deep pool and did
+   not bind inside the top 5.
+2. **Latency:** rerank the merged sub-question candidates **once per
+   query**, against the original query, instead of once per
+   sub-question; smaller candidate pools; batch size 4 (measured
+   ~15% faster than 32 on CPU, less padding). A smaller multilingual
+   model (`BAAI/bge-reranker-base`, fp32 ~1.04 GB) was also measured.
+
+| Retriever | Recall@5 | Recall@10 | MRR | nDCG@5 | Abstention acc. | Latency mean / p95 | Chinese MRR | Compare Recall@5 / MRR |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| BM25 + dense (RRF) | 1.0000 | 1.0000 | 0.9890 | 0.9899 | 0.9515 | 533 / 907 ms | 0.9688 | 1.0000 / 0.9643 |
+| BM25 + dense + lexical rerank | 1.0000 | 1.0000 | 0.9890 | 0.9899 | 0.9612 | 255 / 358 ms | 0.9688 | 1.0000 / 0.9643 |
+| + CE legacy (per-sub-question, pool 30, no cap) | 0.9890 | 0.9890 | **1.0000** | 0.9906 | 0.9612 | 37,793 / 57,209 ms | **1.0000** | 0.9286 / **1.0000** |
+| **+ CE merged-once, pool 10, cap 2 (default CE config)** | **1.0000** | **1.0000** | 0.9945 | **0.9944** | **0.9806** | 5,712 / 9,972 ms | **1.0000** | **1.0000** / 0.9643 |
+| + CE merged-once, pool 15, cap 2 | 1.0000 | 1.0000 | 0.9890 | 0.9912 | 0.9612 | 8,057 / 13,880 ms | 0.9688 | 1.0000 / 0.9643 |
+| + CE merged-once, pool 30, cap 2 | 1.0000 | 1.0000 | 0.9890 | 0.9899 | 0.9515 | 15,619 / 26,528 ms | 0.9375 | 1.0000 / 0.9643 |
+| + CE merged-once, bge-reranker-base, pool 15, cap 2 | 1.0000 | 1.0000 | 0.9890 | 0.9912 | 0.9417 | 5,721 / 10,608 ms | 0.9688 | 1.0000 / 0.9643 |
+
+Reading, honestly:
+
+- **Comparison recall is fixed.** Every merged-once + cap-2 arm
+  restores compare Recall@5 to 1.0000 (legacy: 0.9286) and overall
+  Recall@5 to 1.0000, at every pool size and both models.
+- **Latency drops ~6.6x at the recommended config** (37.8 s ->
+  5.7 s mean, p95 57.2 s -> 10.0 s): merged-once removes the
+  sub-question multiplier, pool 30 -> 10 cuts candidates 3x. It is
+  still ~22x the lexical arm's 255 ms — usable for an opt-in
+  "best ranking" mode on this CPU, not an interactive default.
+- **Pool 10 measured best, and that is probably partly luck.** MRR
+  0.9945 / Chinese MRR 1.0000 / nDCG@5 0.9944 / abstention 0.9806
+  at pool 10 vs MRR 0.9890 at pools 15 and 30 is one query
+  (SegAnyPET comparison) sitting at rank 2 in every merged arm and
+  the Chinese hallucination-survey query flipping with pool size
+  through the evidence/retry path. On 91 answerable queries these
+  are 1-2 query movements, not a pool-size law; pool 10 is the
+  default because it is fastest *and* measured no worse, not
+  because smaller pools are better in general.
+- **The smaller model is not a free win.** bge-reranker-base at
+  pool 15 matches m3-int8 pool 10 on latency (5.7 s) but not on
+  MRR (0.9890), Chinese MRR (0.9688) or abstention (0.9417), and
+  downloads ~1.04 GB fp32 vs 0.57 GB INT8. Kept available via
+  `PAPERLENS_RERANK_MODEL`, not the default.
+- **Verdict:** the cross-encoder stays opt-in
+  (`--reranker cross-encoder`, now pool 10 / cap 2 / merged-once by
+  default); the default remains hybrid-dense + lexical rerank.
+  What changed is that the opt-in arm no longer trades comparison
+  recall for its MRR gain, and its latency is seconds, not tens of
+  seconds. A GPU or an INT8 smaller multilingual reranker would be
+  the next latency step; neither is measured here.
+
 ## Sample-corpus smoke test
 
 4 sample notes (original paraphrases, **not** real papers), 28 chunks,
@@ -277,7 +357,9 @@ python -m paperlens.cli eval --corpus data/sample \
 1. Harder eval: section-level relevance, unnamed/adversarial queries,
    500+ papers, second annotator for agreement. (Dense embeddings,
    semantic gate, and a real local LLM run are done — see Phase 3.)
-2. Cross-encoder rerank arm; vector index to cut dense latency.
+2. Vector index to cut dense latency; cross-encoder latency is down
+   to ~5.7 s/query (merged-once, pool 10) — GPU or INT8 smaller
+   multilingual reranker would be the next step (Phase 4).
 3. Frontier-API LLM run when a key exists; NLI-based verifier
    evaluated against human labels, especially quote-free claims.
 4. More should-abstain queries (the gate test set has only 7).

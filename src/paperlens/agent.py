@@ -173,6 +173,7 @@ class PaperAgent:
         retriever_mode: str = "hybrid-rerank",
         evidence_threshold: float = EVIDENCE_THRESHOLD,
         embedding_provider=None,
+        reranker=None,
         semantic_threshold: float | None = None,
         gate_rule: str = "lexical",
         gate_weight: float = 0.25,
@@ -181,7 +182,8 @@ class PaperAgent:
         # Default preserves the original pipeline (hybrid + lexical rerank);
         # retriever_mode selects an ablation arm (see index.RETRIEVER_MODES).
         self.retriever = retriever or HybridRetriever(
-            chunks, mode=retriever_mode, embedding_provider=embedding_provider
+            chunks, mode=retriever_mode,
+            embedding_provider=embedding_provider, reranker=reranker,
         )
         self.llm = llm or ExtractiveLLM()
         self.evidence_threshold = evidence_threshold
@@ -223,8 +225,21 @@ class PaperAgent:
         return lexical_ok or semantic_ok  # "or"
 
     def _retrieve(
-        self, sub_questions: list[str], top_k: int, *, pool: int | None = None
+        self,
+        sub_questions: list[str],
+        top_k: int,
+        *,
+        pool: int | None = None,
+        query: str | None = None,
     ) -> list[SearchResult]:
+        # A cross-encoder reranker (rerank_merged) is expensive per
+        # candidate, so it must not run once per sub-question: gather
+        # the fused candidates first, merge, then rerank the head of
+        # the merged list once against the original query. The tail
+        # keeps fused (RRF) order behind the reranked head. Lexical /
+        # no rerank keeps the historical per-sub-question behaviour.
+        reranker = self.retriever.reranker
+        rerank_merged = bool(getattr(reranker, "rerank_merged", False))
         merged: dict[str, SearchResult] = {}
         for sub_question in sub_questions:
             # Retrieve a wider pool than needed so diversification (and
@@ -236,11 +251,17 @@ class PaperAgent:
                 # per-document cap has other papers to surface when one
                 # long paper saturates the top ranks.
                 pool=max(top_k * 9, (pool or 0) * 3),
+                rerank=not rerank_merged,
             ):
                 existing = merged.get(result.chunk.chunk_id)
                 if existing is None or result.score > existing.score:
                     merged[result.chunk.chunk_id] = result
-        return sorted(merged.values(), key=lambda r: r.score, reverse=True)
+        ranked = sorted(merged.values(), key=lambda r: r.score, reverse=True)
+        if not rerank_merged or not ranked:
+            return ranked
+        head_size = getattr(reranker, "candidate_pool", None) or len(ranked)
+        head, tail = ranked[:head_size], ranked[head_size:]
+        return reranker.rerank(query or sub_questions[0], head) + tail
 
     def ask(
         self,
@@ -258,12 +279,12 @@ class PaperAgent:
         intent = classify_intent(query)
         sub_questions = decompose(query, intent)
 
-        results = self._retrieve(sub_questions, top_k, pool=ranking_depth)
+        results = self._retrieve(sub_questions, top_k, pool=ranking_depth, query=query)
         rounds = 1
         strength = evidence_strength(query, results, idf=self.retriever.idf)
         if strength < self.evidence_threshold:
             expanded = [expand_query(q) for q in sub_questions]
-            retry = self._retrieve(expanded, top_k, pool=ranking_depth)
+            retry = self._retrieve(expanded, top_k, pool=ranking_depth, query=query)
             rounds = 2
             # Score the retry against the expanded query too: expansion adds
             # cross-lingual synonyms (e.g. 煤矿 -> coal mine), and coverage

@@ -257,6 +257,7 @@ class HybridRetriever:
         mode: str = "hybrid",
         embedding_provider: EmbeddingProvider | None = None,
         reranker: Reranker | None = None,
+        rerank_pool: int | None = None,
         weights: dict[str, float] | None = None,
         exclude_sections: tuple[str, ...] = ("references",),
     ):
@@ -286,6 +287,17 @@ class HybridRetriever:
         if reranker is None and mode in ("hybrid-rerank", "hybrid-dense-rerank"):
             reranker = LexicalReranker()
         self.reranker = reranker
+        # How many fused candidates survive into the rerank stage.
+        # None keeps the historical behaviour (2 * top_k, see search),
+        # which is right for the lexical reranker's tie-breaking
+        # boosts. A cross-encoder needs a wider pool to promote chunks
+        # the first stage ranked low, so it advertises candidate_pool
+        # and an explicit rerank_pool overrides either.
+        if rerank_pool is None:
+            rerank_pool = getattr(reranker, "candidate_pool", None)
+        if rerank_pool is not None and rerank_pool < 1:
+            raise ValueError("rerank_pool must be >= 1")
+        self.rerank_pool = rerank_pool
         self.weights = weights or {"bm25": 1.0, "tfidf": 1.0, "dense": 1.0}
         self.by_id = {c.chunk_id: c for c in chunks}
 
@@ -307,7 +319,13 @@ class HybridRetriever:
         n = len(self.chunks)
         return math.log(1 + (n + 0.5) / 0.5)
 
-    def search(self, query: str, top_k: int = 5, *, pool: int = 20) -> list[SearchResult]:
+    def search(
+        self, query: str, top_k: int = 5, *, pool: int = 20, rerank: bool = True
+    ) -> list[SearchResult]:
+        # rerank=False returns the fused ranking untouched even when a
+        # reranker is configured; the agent uses it to gather merged
+        # sub-question candidates and rerank them once (see
+        # CrossEncoderReranker.rerank_merged).
         pool = max(pool, top_k)
         rankings: dict[str, list[tuple[int, float]]] = {}
         if self.mode in ("bm25", "hybrid", "hybrid-rerank",
@@ -331,9 +349,16 @@ class HybridRetriever:
             for idx, (rrf, scores, ranks) in fused.items()
         ]
         results.sort(key=lambda r: r.score, reverse=True)
-        results = results[: max(top_k * 2, top_k)]
-        if self.reranker is not None:
+        if self.reranker is not None and rerank:
+            keep = self.rerank_pool or max(top_k * 2, top_k)
+            # Never keep fewer than top_k: _cap_per_doc still needs
+            # top_k results to return after reranking.
+            results = results[: max(keep, top_k)]
             results = self.reranker.rerank(query, results)
+        else:
+            # Historical truncation, kept so no-rerank arms return
+            # exactly what they returned before rerank_pool existed.
+            results = results[: max(top_k * 2, top_k)]
         return _cap_per_doc(results, top_k)
 
 

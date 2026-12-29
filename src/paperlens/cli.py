@@ -38,11 +38,16 @@ def _agent(args: argparse.Namespace) -> PaperAgent:
             getattr(args, "embed_provider", None),
             getattr(args, "embed_model", None),
         )
+    from .rerank import reranker_from_env
+
     return PaperAgent(
         _load_chunks(args),
         llm=provider_from_env(),
         retriever_mode=mode,
         embedding_provider=embedding_provider,
+        reranker=reranker_from_env(
+            getattr(args, "reranker", None), getattr(args, "rerank_model", None)
+        ),
         semantic_threshold=getattr(args, "semantic_threshold", None),
         gate_rule=getattr(args, "gate_rule", "lexical"),
     )
@@ -145,6 +150,13 @@ def build_parser() -> argparse.ArgumentParser:
                        help="Dense embedding backend (default: env or fastembed)")
         p.add_argument("--embed-model", default=None,
                        help="Embedding model name (default: multilingual MiniLM)")
+        p.add_argument("--reranker", default=None,
+                       choices=["lexical", "cross-encoder"],
+                       help="Rerank backend (default: env or lexical for "
+                            "*-rerank modes; cross-encoder needs [dense] extra)")
+        p.add_argument("--rerank-model", default=None,
+                       help="Cross-encoder model name "
+                            "(default: BAAI/bge-reranker-v2-m3-int8)")
         p.add_argument("--gate-rule", default="lexical",
                        choices=["lexical", "semantic", "and", "or", "combined"],
                        help="Abstention gate rule (default: lexical)")

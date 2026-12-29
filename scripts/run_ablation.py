@@ -5,7 +5,10 @@ Runs the same labeled queries (data/eval_queries_real.json) over the
 locally fetched corpus (data/corpus_text/, see scripts/fetch_corpus.py)
 with lexical arms (bm25, tfidf, hybrid RRF, hybrid-rerank) and, in
 Phase 3, dense arms (dense, hybrid-dense, hybrid-dense-rerank) using a
-real multilingual embedding model, holding everything else fixed
+real multilingual embedding model, holding everything else fixed.
+The opt-in hybrid-dense-ce-rerank arm swaps the lexical reranker for
+a cross-encoder (fastembed, multilingual bge-reranker; see
+paperlens.rerank) on top of the same hybrid-dense recall.
 (same agent, same offline extractive LLM, same evidence threshold).
 Writes results/ablation.json. Dense arms need the [dense] extra and
 download the embedding model on first use.
@@ -74,7 +77,11 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("--out", default=str(ROOT / "results" / "ablation.json"))
     parser.add_argument(
-        "--modes", nargs="+", choices=RETRIEVER_MODES, default=list(RETRIEVER_MODES)
+        "--modes", nargs="+",
+        choices=[*RETRIEVER_MODES, "hybrid-dense-ce-rerank"],
+        default=list(RETRIEVER_MODES),
+        help="Arms to run (default: the seven retriever modes; "
+             "hybrid-dense-ce-rerank is opt-in, needs the [dense] extra)",
     )
     args = parser.parse_args(argv)
 
@@ -92,7 +99,8 @@ def main(argv: list[str] | None = None) -> int:
 
     embedding_provider = None
     embedding_meta = None
-    if any(mode in DENSE_MODES for mode in args.modes):
+    if any(mode in DENSE_MODES or mode == "hybrid-dense-ce-rerank"
+           for mode in args.modes):
         from paperlens.embeddings import embedding_provider_from_env
 
         embedding_provider = embedding_provider_from_env()
@@ -102,14 +110,34 @@ def main(argv: list[str] | None = None) -> int:
         }
         print(f"Dense provider: {embedding_meta}")
 
+    reranker = None
+    rerank_meta = None
+    if "hybrid-dense-ce-rerank" in args.modes:
+        from paperlens.rerank import reranker_from_env
+
+        reranker = reranker_from_env("cross-encoder")
+        rerank_meta = {
+            "provider": reranker.name,
+            "model": reranker.model_name,
+            "candidate_pool": reranker.candidate_pool,
+            "per_doc_cap": reranker.per_doc_cap,
+            "batch_size": reranker.batch_size,
+            "rerank_merged_once": reranker.rerank_merged,
+        }
+        print(f"Cross-encoder reranker: {rerank_meta}")
+
     arms: dict[str, dict] = {}
     for mode in args.modes:
+        ce_arm = mode == "hybrid-dense-ce-rerank"
         agent = PaperAgent(
             chunks,
-            retriever_mode=mode,
-            embedding_provider=embedding_provider if mode in DENSE_MODES else None,
+            retriever_mode="hybrid-dense-rerank" if ce_arm else mode,
+            embedding_provider=(
+                embedding_provider if mode in DENSE_MODES or ce_arm else None
+            ),
+            reranker=reranker if ce_arm else None,
         )
-        if mode in DENSE_MODES and agent.retriever.dense is not None:
+        if (mode in DENSE_MODES or ce_arm) and agent.retriever.dense is not None:
             dense = agent.retriever.dense
             if "index_build_seconds" not in (embedding_meta or {}):
                 embedding_meta = {
@@ -148,6 +176,7 @@ def main(argv: list[str] | None = None) -> int:
         "corpus_chunks": len(chunks),
         "num_queries": len(queries),
         "embedding_model": embedding_meta,
+        "rerank_model": rerank_meta,
         "arms": arms,
         "caveats": CAVEATS,
     }
